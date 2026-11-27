@@ -735,7 +735,9 @@
       "colNoteS2": "Score S2",
       "colMoyTrimestre": "Quarter avg.",
       "telechargerPdfTrimestre": "Download quarterly report card",
-      "erreurMoyennesTrimestre": "Unable to load quarter averages. Please try again."
+      "erreurMoyennesTrimestre": "Unable to load quarter averages. Please try again.",
+      "evolutionTitre": "Grade evolution",
+      "evolutionVide": "No grades entered for this student yet — the chart will be available after the first entry."
     }
   },
 

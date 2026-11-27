@@ -2,7 +2,7 @@ import {
     ChangeDetectionStrategy, Component, inject, OnInit, signal
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { UpperCasePipe } from '@angular/common';
+import { NgTemplateOutlet, UpperCasePipe } from '@angular/common';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { ButtonModule } from 'primeng/button';
 import { InputTextModule } from 'primeng/inputtext';
@@ -13,7 +13,8 @@ import { EleveService, EleveResponse } from '@/app/core/services/eleve.service';
 import { ParametrageService, SequenceResponse, TrimestreResponse } from '@/app/core/services/parametrage.service';
 import {
     ResultatsService, MoyennesResponse, MoyenneTrimestreResponse,
-    BulletinSequenceDto, BulletinGroupeDto, BulletinLigneDto
+    BulletinSequenceDto, BulletinGroupeDto, BulletinLigneDto,
+    EvolutionPointDto
 } from '@/app/core/services/resultats.service';
 
 type Opt = { label: string; value: string };
@@ -24,7 +25,7 @@ type Mode = 'sequence' | 'trimestre';
     standalone: true,
     changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [
-        FormsModule, TranslocoDirective, UpperCasePipe,
+        FormsModule, TranslocoDirective, UpperCasePipe, NgTemplateOutlet,
         ButtonModule, InputTextModule, SelectModule, MessageModule, SkeletonModule
     ],
     styles: [`
@@ -177,10 +178,55 @@ type Mode = 'sequence' | 'trimestre';
             display: flex; justify-content: flex-end; gap: 10px; align-items: center;
             padding: 10px 0 6px;
         }
+        /* ── Graphique évolution ── */
+        .bl-chart-card {
+            margin-top: 20px; margin-bottom: 24px;
+            background: var(--color-surface);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-md);
+            padding: 16px 16px 10px;
+        }
+        .bl-chart-title {
+            font-size: 14px; font-weight: 700; color: var(--color-text);
+            margin-bottom: 12px;
+            display: flex; align-items: center; gap: 8px;
+        }
+        .bl-chart-name { font-weight: 400; color: var(--color-text-muted); font-size: 12px; }
+        .bl-chart-wrap { overflow-x: auto; }
+        .bl-chart-svg { width: 100%; min-width: 320px; display: block; }
+        .bl-chart-empty {
+            text-align: center; padding: 32px; font-size: 13px;
+            color: var(--color-text-muted);
+        }
+        .bl-chart-legend {
+            display: flex; gap: 20px; justify-content: center; margin-top: 8px;
+            font-size: 12px; color: var(--color-text-muted);
+        }
+        .bl-chart-legend-item {
+            display: flex; align-items: center; gap: 6px;
+        }
+        .bl-chart-legend-svg { overflow: visible; }
+
+        /* SVG chart elements */
+        .chart-grid      { stroke: var(--color-border); stroke-width: 1; }
+        .chart-mean      { stroke: #ef4444; stroke-width: 1.5; stroke-dasharray: 6 3; }
+        .chart-area      { fill: var(--color-primary); opacity: 0.12; }
+        .chart-line      { stroke: var(--color-primary); stroke-width: 2.5; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+        .chart-dot       { fill: var(--color-primary); stroke: var(--color-surface); stroke-width: 2.5; cursor: pointer; transition: r 0.12s ease; }
+        .chart-dot-null  { fill: var(--color-border); stroke: var(--color-surface); stroke-width: 2; }
+        .chart-pt-label  { fill: var(--color-primary); font-weight: 700; font-size: 11px; text-anchor: middle; font-family: system-ui, sans-serif; }
+        .chart-y-lbl     { fill: var(--color-text-muted); font-size: 11px; text-anchor: end; dominant-baseline: middle; font-family: system-ui, sans-serif; }
+        .chart-y-lbl--10 { fill: #ef4444; font-weight: 700; }
+        .chart-x-lbl     { fill: var(--color-text-muted); font-size: 11px; text-anchor: middle; dominant-baseline: hanging; font-family: system-ui, sans-serif; }
+        .chart-tip-bg    { fill: var(--color-surface); stroke: var(--color-border); filter: drop-shadow(0 2px 4px rgba(0,0,0,0.12)); }
+        .chart-tip-seq   { fill: var(--color-text-muted); font-size: 10px; font-family: system-ui, sans-serif; }
+        .chart-tip-moy   { fill: var(--color-primary); font-size: 13px; font-weight: 700; font-family: system-ui, sans-serif; }
+        .chart-tip-rank  { fill: var(--color-text); font-size: 11px; font-family: system-ui, sans-serif; }
+
         @media print {
             .bul-print-bar { display: none; }
             :host { padding: 0; }
-            .bl-step, .bl-mode-bar, h1, .bl-sub { display: none; }
+            .bl-step, .bl-mode-bar, h1, .bl-sub, .bl-chart-card { display: none; }
         }
     `],
     template: `
@@ -274,6 +320,11 @@ type Mode = 'sequence' | 'trimestre';
                     </div>
                 }
             </div>
+
+            <!-- Graphique évolution -->
+            @if (selectedEleve()) {
+                <ng-container *ngTemplateOutlet="chartEvolution"></ng-container>
+            }
 
             <!-- Bulletin séquence complet -->
             @if (loadMoyError()) {
@@ -610,6 +661,11 @@ type Mode = 'sequence' | 'trimestre';
                 }
             </div>
 
+            <!-- Graphique évolution -->
+            @if (selectedEleve()) {
+                <ng-container *ngTemplateOutlet="chartEvolution"></ng-container>
+            }
+
             <!-- Moyennes trimestre -->
             @if (loadMoyTriError()) {
                 <p-message severity="error" [text]="t('resultats.bulletins.erreurMoyennesTrimestre')"></p-message>
@@ -671,6 +727,126 @@ type Mode = 'sequence' | 'trimestre';
 
         }
 
+        <!-- ════════════ TEMPLATE : graphique évolution ════════════ -->
+        <ng-template #chartEvolution>
+            <div class="bl-chart-card">
+                <div class="bl-chart-title">
+                    <i class="pi pi-chart-line" style="color:var(--color-primary)"></i>
+                    {{ t('resultats.bulletins.evolutionTitre') }}
+                    <span class="bl-chart-name">— {{ selectedEleve()!.prenom }} {{ selectedEleve()!.nom }}</span>
+                </div>
+
+                @if (evolutionLoading()) {
+                    <p-skeleton height="220px" borderRadius="6px"></p-skeleton>
+                } @else if (evolutionData().length === 0) {
+                    <div class="bl-chart-empty">
+                        <i class="pi pi-info-circle" style="font-size:1.4rem;margin-bottom:8px;display:block"></i>
+                        {{ t('resultats.bulletins.evolutionVide') }}
+                    </div>
+                } @else {
+                    <!-- SVG chart 600×220 -->
+                    <div class="bl-chart-wrap">
+                        <svg viewBox="0 0 600 220" class="bl-chart-svg" role="img"
+                             [attr.aria-label]="t('resultats.bulletins.evolutionTitre')">
+
+                            <!-- ─ grille horizontale Y : 0,5,10,15,20 ─ -->
+                            <line x1="48" y1="176" x2="580" y2="176" class="chart-grid"/>
+                            <text x="44" y="176" class="chart-y-lbl">0</text>
+                            <line x1="48" y1="140" x2="580" y2="140" class="chart-grid"/>
+                            <text x="44" y="140" class="chart-y-lbl">5</text>
+                            <!-- moyenne de référence 10 -->
+                            <line x1="48" y1="104" x2="580" y2="104" class="chart-mean"/>
+                            <text x="44" y="104" class="chart-y-lbl chart-y-lbl--10">10</text>
+                            <line x1="48" y1="68" x2="580" y2="68" class="chart-grid"/>
+                            <text x="44" y="68" class="chart-y-lbl">15</text>
+                            <line x1="48" y1="32" x2="580" y2="32" class="chart-grid"/>
+                            <text x="44" y="32" class="chart-y-lbl">20</text>
+
+                            <!-- ─ aire remplie ─ -->
+                            @if (chartAreaPath()) {
+                                <path [attr.d]="chartAreaPath()" class="chart-area"/>
+                            }
+
+                            <!-- ─ ligne ─ -->
+                            @if (chartLinePath()) {
+                                <path [attr.d]="chartLinePath()" class="chart-line"/>
+                            }
+
+                            <!-- ─ points, labels valeur, labels X ─ -->
+                            @for (pt of chartPoints(); track pt.sequenceId; let i = $index) {
+                                <!-- label valeur au-dessus -->
+                                @if (pt.moyenne !== null) {
+                                    <text [attr.x]="pt.x" [attr.y]="pt.y - 10" class="chart-pt-label">
+                                        {{ pt.labelMoy }}
+                                    </text>
+                                }
+                                <!-- cercle -->
+                                <circle
+                                    [attr.cx]="pt.x"
+                                    [attr.cy]="pt.y"
+                                    [attr.r]="hoveredPt() === i ? 8 : 5"
+                                    [class]="pt.moyenne !== null ? 'chart-dot' : 'chart-dot-null'"
+                                    (mouseenter)="hoveredPt.set(i)"
+                                    (mouseleave)="hoveredPt.set(null)">
+                                </circle>
+                                <!-- label séquence en bas -->
+                                <text [attr.x]="pt.x" [attr.y]="184" class="chart-x-lbl">
+                                    {{ pt.xLabel }}
+                                </text>
+                            }
+
+                            <!-- ─ tooltip hover ─ -->
+                            @if (hoveredPt() !== null) {
+                                @let hi = hoveredPt()!;
+                                @let hpt = chartPoints()[hi];
+                                @if (hpt) {
+                                    @let tipX = hpt.x > 430 ? hpt.x - 148 : hpt.x + 10;
+                                    @let tipY = hpt.y > 80 ? hpt.y - 76 : hpt.y + 14;
+                                    <g class="chart-tooltip" style="pointer-events:none">
+                                        <rect [attr.x]="tipX" [attr.y]="tipY"
+                                            width="138" height="66" rx="6" class="chart-tip-bg"/>
+                                        <text [attr.x]="tipX + 8" [attr.y]="tipY + 16" class="chart-tip-seq">
+                                            {{ hpt.trimestreLibelle }}
+                                        </text>
+                                        <text [attr.x]="tipX + 8" [attr.y]="tipY + 32" class="chart-tip-moy">
+                                            {{ hpt.labelMoy }} / 20
+                                        </text>
+                                        @if (hpt.rang !== null) {
+                                            <text [attr.x]="tipX + 8" [attr.y]="tipY + 50" class="chart-tip-rank">
+                                                {{ hpt.sequenceLibelle }} · Rang {{ hpt.rang }}/{{ hpt.effectif }}
+                                            </text>
+                                        } @else {
+                                            <text [attr.x]="tipX + 8" [attr.y]="tipY + 50" class="chart-tip-rank">
+                                                {{ hpt.sequenceLibelle }}
+                                            </text>
+                                        }
+                                    </g>
+                                }
+                            }
+
+                        </svg>
+                    </div>
+
+                    <!-- ─ légende ─ -->
+                    <div class="bl-chart-legend">
+                        <span class="bl-chart-legend-item">
+                            <svg width="22" height="12" class="bl-chart-legend-svg">
+                                <line x1="0" y1="6" x2="22" y2="6" class="chart-line" style="stroke-width:2.5"/>
+                                <circle cx="11" cy="6" r="4" class="chart-dot"/>
+                            </svg>
+                            Moyenne séquence
+                        </span>
+                        <span class="bl-chart-legend-item">
+                            <svg width="22" height="12" class="bl-chart-legend-svg">
+                                <line x1="0" y1="6" x2="22" y2="6" class="chart-mean"/>
+                            </svg>
+                            Seuil 10/20
+                        </span>
+                    </div>
+                }
+            </div>
+        </ng-template>
+
     </ng-container>
     `
 })
@@ -709,6 +885,11 @@ export class Bulletins implements OnInit {
     readonly eleveResults        = signal<EleveResponse[]>([]);
     readonly searchLoading       = signal(false);
     readonly selectedEleve       = signal<EleveResponse | null>(null);
+
+    // ── Graphique évolution (N°10) ──
+    readonly evolutionData       = signal<EvolutionPointDto[]>([]);
+    readonly evolutionLoading    = signal(false);
+    readonly hoveredPt           = signal<number | null>(null);
 
     private allSequences: SequenceResponse[] = [];
     private searchTimer: ReturnType<typeof setTimeout> | null = null;
@@ -754,6 +935,8 @@ export class Bulletins implements OnInit {
         this.loadMoyTriError.set(false);
         this.downloadError.set(null);
         this.downloadErrorTri.set(null);
+        this.evolutionData.set([]);
+        this.hoveredPt.set(null);
     }
 
     onSequenceChange(id: string | null): void {
@@ -805,6 +988,7 @@ export class Bulletins implements OnInit {
             this.eleveResults.set([]);
             this.loadMoyennesTri(eleve, this.selectedTrimestreId()!);
         }
+        this.loadEvolution(eleve.id);
     }
 
     clearEleve(): void {
@@ -816,6 +1000,8 @@ export class Bulletins implements OnInit {
         this.loadMoyTriError.set(false);
         this.searchQuery = '';
         this.eleveResults.set([]);
+        this.evolutionData.set([]);
+        this.hoveredPt.set(null);
     }
 
     private loadMoyennesSeq(eleve: EleveResponse, sequenceId: string): void {
@@ -855,6 +1041,55 @@ export class Bulletins implements OnInit {
 
     contribution(note: number | null, coeff: number): string {
         return note !== null ? (note * coeff).toFixed(2) : '—';
+    }
+
+    // ── Graphique évolution ───────────────────────────────────────────────────
+
+    private loadEvolution(eleveId: string): void {
+        this.evolutionData.set([]);
+        this.hoveredPt.set(null);
+        this.evolutionLoading.set(true);
+        this.resultatsService.getEvolutionMoyenne(eleveId).subscribe({
+            next:  data => { this.evolutionData.set(data); this.evolutionLoading.set(false); },
+            error: ()   => this.evolutionLoading.set(false)
+        });
+    }
+
+    // Coordonnées SVG de chaque point (viewBox 600×220, PAD L48 R20 T32 B44)
+    chartPoints(): Array<{
+        sequenceId: string; sequenceLibelle: string; trimestreLibelle: string;
+        moyenne: number | null; rang: number | null; effectif: number | null;
+        x: number; y: number; labelMoy: string; xLabel: string;
+    }> {
+        const pts = this.evolutionData();
+        if (!pts.length) return [];
+        const PAD_L = 48, PAD_T = 32, usableW = 532, usableH = 144, baseY = 176;
+        return pts.map((pt, i) => ({
+            sequenceId:      pt.sequenceId,
+            sequenceLibelle: pt.sequenceLibelle,
+            trimestreLibelle: pt.trimestreLibelle,
+            moyenne:  pt.moyenne,
+            rang:     pt.rang,
+            effectif: pt.effectif,
+            x: PAD_L + (pts.length === 1 ? usableW / 2 : (usableW / (pts.length - 1)) * i),
+            y: pt.moyenne !== null ? PAD_T + usableH * (1 - pt.moyenne / 20) : baseY,
+            labelMoy: pt.moyenne !== null ? pt.moyenne.toFixed(2) : '—',
+            xLabel:   pt.sequenceLibelle.replace(/[Ss]é?quence\s+/i, 'Séq. ')
+        }));
+    }
+
+    chartLinePath(): string {
+        const pts = this.chartPoints().filter(p => p.moyenne !== null);
+        if (pts.length < 2) return '';
+        return pts.map((p, i) => `${i === 0 ? 'M' : 'L'}${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
+    }
+
+    chartAreaPath(): string {
+        const pts = this.chartPoints().filter(p => p.moyenne !== null);
+        if (pts.length < 2) return '';
+        const baseY = 176;
+        const line  = pts.map((p, i) => `${i === 0 ? 'M' : 'L'}${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
+        return `${line} L${pts[pts.length - 1].x.toFixed(1)},${baseY} L${pts[0].x.toFixed(1)},${baseY} Z`;
     }
 
     downloadPdf(): void {

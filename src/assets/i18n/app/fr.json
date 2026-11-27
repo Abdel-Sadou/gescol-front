@@ -642,7 +642,9 @@
       "colNoteS2": "Note S2",
       "colMoyTrimestre": "Moy. Trimestre",
       "telechargerPdfTrimestre": "Télécharger le bulletin du trimestre",
-      "erreurMoyennesTrimestre": "Impossible de charger les moyennes du trimestre. Veuillez réessayer."
+      "erreurMoyennesTrimestre": "Impossible de charger les moyennes du trimestre. Veuillez réessayer.",
+      "evolutionTitre": "Évolution des moyennes",
+      "evolutionVide": "Aucune note saisie pour cet élève — le graphique sera disponible dès la première saisie."
     }
   },
 

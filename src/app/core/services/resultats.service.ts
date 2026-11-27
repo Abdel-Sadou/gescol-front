@@ -6,6 +6,15 @@ import { Observable } from 'rxjs';
 
 export type StatutNote = 'BROUILLON' | 'VALIDEE';
 
+export interface EvolutionPointDto {
+    sequenceId: string;
+    sequenceLibelle: string;
+    trimestreLibelle: string;
+    moyenne: number | null;
+    rang: number | null;
+    effectif: number | null;
+}
+
 export interface NoteResponse {
     id: string;
     eleveId: string;
@@ -198,5 +207,9 @@ export class ResultatsService {
             `/api/resultats/bulletins/${eleveId}/trimestre/${trimestreId}/pdf`,
             { responseType: 'blob' }
         );
+    }
+
+    getEvolutionMoyenne(eleveId: string): Observable<EvolutionPointDto[]> {
+        return this.http.get<EvolutionPointDto[]>(`/api/resultats/bulletins/${eleveId}/evolution`);
     }
 }
