@@ -201,6 +201,11 @@ type Mode = 'sequence' | 'trimestre';
         .bul-student-meta b { color: #111; }
         .bul-student-right { text-align: right; font-size: 8.5px; color: #444; }
         .bul-student-right b { display: block; color: #111; font-size: 9px; }
+        .bul-contact-right { text-align: right; font-size: 8px; line-height: 1.6; color: #111; }
+        .bul-contact-right b { font-size: 10.5px; display: block; margin-bottom: 2px; }
+        .bul-barcode { margin-top: 4px; display: flex; justify-content: flex-end; }
+        .bul-rang-band { font-size: 9px; color: #111; margin-top: 2px; }
+        .bul-prof-line { font-size: 7.5px; color: #555; font-style: italic; margin-top: 1px; }
         .bul-rang-1 { color: #E8650A; font-weight: 700; }
         .bul-moy-hi  { color: #1E7A3C; font-weight: 700; }
         .bul-moy-mid { color: #b06000; font-weight: 700; }
@@ -216,6 +221,12 @@ type Mode = 'sequence' | 'trimestre';
             opacity: .55; color: #1E7A3C; font-size: 6px; font-weight: 700;
             text-align: center; letter-spacing: .05em; line-height: 1.4;
             font-family: Arial, sans-serif;
+        }
+        /* SCOLAIRE inline dans le tbody */
+        .bul-scolaire-tr td {
+            background: #1a1a1a; color: #fff; font-weight: 700; font-size: 9.5px;
+            border-top: 2px solid #111; border-bottom: 2px solid #111;
+            padding: 4px 6px; letter-spacing:.02em;
         }
         /* ── Histogramme integre au bulletin (bas-gauche, style imprime) ── */
         .bul-evo-row {
@@ -418,11 +429,18 @@ type Mode = 'sequence' | 'trimestre';
                             <img src="/assets/logo-cobimag.png" alt="Logo" style="width:58px;height:58px;border-radius:50%;object-fit:cover;">
                             <div class="bul-stars">★ ★ ★</div>
                             <div class="bul-title">BULLETIN — {{ bul.sequenceLibelle | uppercase }}</div>
-                            <div class="bul-annee">Année scolaire {{ bul.anneeScolaire }}</div>
+                            <div class="bul-annee">Année scolaire {{ bul.anneeScolaire }} &bull; Période : {{ trimestreFromSeq(bul.sequenceLibelle) }}</div>
                         </div>
-                        <div style="text-align:right;font-size:8.5px;line-height:1.6">
-                            <b style="font-size:10px">{{ bul.etablissementNom }}</b><br>
-                            Yaoundé, Cameroun
+                        <div class="bul-contact-right">
+                            <b>Collège Bilingue Marie Gisèle</b>
+                            BP : 4174 Yaoundé<br>
+                            Tél : 222 00 00 00<br>
+                            contact&#64;cobimag.cm
+                            <div class="bul-barcode">
+                                <svg [attr.width]="112" [attr.height]="30" [attr.viewBox]="'0 0 112 30'" xmlns="http://www.w3.org/2000/svg">
+                                    <ng-container [ngTemplateOutlet]="barcodeTpl" [ngTemplateOutletContext]="{text: bul.eleveMatricule + bul.sequenceLibelle}"></ng-container>
+                                </svg>
+                            </div>
                         </div>
                     </div>
                     <!-- Infos élève -->
@@ -442,9 +460,12 @@ type Mode = 'sequence' | 'trimestre';
                                 Sous-système : <b>{{ bul.sousSysteme }}</b> &nbsp;|&nbsp;
                                 Redoublant : <b>{{ bul.redoublant ? 'Oui' : 'Non' }}</b>
                             </div>
+                            <div class="bul-prof-line">Prof. Principal : —</div>
                         </div>
                         <div class="bul-student-right">
                             <b>{{ bul.redoublant ? 'Redoublant' : 'Non redoublant' }}</b>
+                            <div class="bul-rang-band">Rang : <b [class]="bul.travail.rang === 1 ? 'bul-rang-1' : ''">{{ bul.travail.rang ?? '—' }}/{{ bul.effectifClasse }}</b></div>
+                            <div class="bul-rang-band">Effectif : {{ bul.effectifClasse }} élève{{ bul.effectifClasse > 1 ? 's' : '' }}</div>
                         </div>
                     </div>
                     <!-- Tableau des notes -->
@@ -464,7 +485,7 @@ type Mode = 'sequence' | 'trimestre';
                             </tr>
                         </thead>
                         <tbody>
-                            @for (groupe of bul.groupes; track groupe.groupeNum) {
+                            @for (groupe of bul.groupes; track groupe.groupeNum; let gi = $index) {
                                 @for (ligne of groupe.lignes; track ligne.matiereLibelle) {
                                     <tr>
                                         <td class="bul-td-matiere">
@@ -488,21 +509,17 @@ type Mode = 'sequence' | 'trimestre';
                                         <td colspan="6" style="text-align:right">Moyenne : {{ groupe.moyenneGroupe !== null ? groupe.moyenneGroupe : '—' }}/20,00 — {{ groupe.mention ?? '' }}</td>
                                     </tr>
                                 }
+                                <!-- SCOLAIRE inline entre avant-dernier et dernier groupe -->
+                                @if (gi === bul.groupes.length - 2 && bul.bandeScolaire.totalCoef > 0) {
+                                    <tr class="bul-scolaire-tr">
+                                        <td colspan="4" style="text-align:left">SCOLAIRE (GROUPE 1 + GROUPE 2) — Points : {{ bul.bandeScolaire.totalPoints }}/{{ bul.bandeScolaire.totalPointsMax }} &nbsp; Coef : {{ bul.bandeScolaire.totalCoef }}</td>
+                                        <td colspan="6" style="text-align:right">Moyenne : {{ bul.bandeScolaire.average !== null ? bul.bandeScolaire.average : '—' }}/20,00 — {{ getMention(bul.bandeScolaire.average) }}</td>
+                                    </tr>
+                                }
                             }
                         </tbody>
                     </table>
-                    <!-- Bande scolaire Groupe 1 + Groupe 2 -->
-                    @if (bul.bandeScolaire.totalCoef > 0) {
-                        <table class="bul-table">
-                            <tbody>
-                                <tr class="bul-bande-row">
-                                    <td colspan="10">
-                                        SCOLAIRE (GROUPE 1 + GROUPE 2) — Points : {{ bul.bandeScolaire.totalPoints }}/{{ bul.bandeScolaire.totalPointsMax }} &nbsp; Coef : {{ bul.bandeScolaire.totalCoef }} &nbsp; Moyenne : {{ bul.bandeScolaire.average ?? '—' }}
-                                    </td>
-                                </tr>
-                            </tbody>
-                        </table>
-                    }
+                    <!-- SCOLAIRE maintenant inline dans le tbody des notes -->
                     <!-- Tables TRAVAIL + DISCIPLINE -->
                     <div class="bul-bottom">
                         <div class="bul-travail">
@@ -529,19 +546,20 @@ type Mode = 'sequence' | 'trimestre';
                             <div class="bul-section-title">DISCIPLINE</div>
                             <table class="bul-sumtable">
                                 <thead>
-                                    <tr><th>Abs.inj</th><th>Abs.j</th><th>Retards</th><th>Avert.</th><th>Blâmes</th><th>Exclu.</th></tr>
+                                    <tr><th>Abs.Inj (H)</th><th>Abs.J (H)</th><th>Retards (H)</th><th>Avert.</th><th>Blâmes</th><th>Exclu.(J)</th></tr>
                                 </thead>
                                 <tbody>
                                     <tr>
-                                        <td>{{ bul.discipline.absencesInjustifiees || '' }}</td>
-                                        <td>{{ bul.discipline.absencesJustifiees || '' }}</td>
-                                        <td>{{ bul.discipline.retards || '' }}</td>
-                                        <td>{{ bul.discipline.avertissements || '' }}</td>
-                                        <td>{{ bul.discipline.blames || '' }}</td>
-                                        <td>{{ bul.discipline.exclusions || '' }}</td>
+                                        <td>{{ bul.discipline.absencesInjustifiees || '—' }}</td>
+                                        <td>{{ bul.discipline.absencesJustifiees || '—' }}</td>
+                                        <td>{{ bul.discipline.retards || '—' }}</td>
+                                        <td>{{ bul.discipline.avertissements || '—' }}</td>
+                                        <td>{{ bul.discipline.blames || '—' }}</td>
+                                        <td>{{ bul.discipline.exclusions || '—' }}</td>
                                     </tr>
                                 </tbody>
                             </table>
+                            <div style="font-size:7.5px;margin-top:3px;color:#555">Mention Conseil de classe : —</div>
                         </div>
                     </div>
                     <!-- ── Histogramme + signatures ── -->
@@ -605,11 +623,18 @@ type Mode = 'sequence' | 'trimestre';
                             <img src="/assets/logo-cobimag.png" alt="Logo" style="width:58px;height:58px;border-radius:50%;object-fit:cover;">
                             <div class="bul-stars">★ ★ ★</div>
                             <div class="bul-title">REPORT CARD — {{ bul.sequenceLibelle | uppercase }}</div>
-                            <div class="bul-annee">School Year {{ bul.anneeScolaire }}</div>
+                            <div class="bul-annee">School Year {{ bul.anneeScolaire }} &bull; Period: Trimester {{ seqNumToTri(bul.sequenceLibelle) }}</div>
                         </div>
-                        <div style="text-align:right;font-size:8.5px;line-height:1.6">
-                            <b style="font-size:10px">{{ bul.etablissementNom }}</b><br>
-                            Yaoundé, Cameroun
+                        <div class="bul-contact-right">
+                            <b>Collège Bilingue Marie Gisèle</b>
+                            BP : 4174 Yaoundé<br>
+                            Tél : 222 00 00 00<br>
+                            contact&#64;cobimag.cm
+                            <div class="bul-barcode">
+                                <svg [attr.width]="112" [attr.height]="30" [attr.viewBox]="'0 0 112 30'" xmlns="http://www.w3.org/2000/svg">
+                                    <ng-container [ngTemplateOutlet]="barcodeTpl" [ngTemplateOutletContext]="{text: bul.eleveMatricule + bul.sequenceLibelle}"></ng-container>
+                                </svg>
+                            </div>
                         </div>
                     </div>
                     <!-- Student info -->
@@ -1009,6 +1034,12 @@ type Mode = 'sequence' | 'trimestre';
             </div>
         </ng-template>
 
+    <!-- Template code-barres SVG inline -->
+    <ng-template #barcodeTpl let-text="text">
+        @for (bar of barcodeLines(text); track $index) {
+            <rect [attr.x]="bar.x" [attr.y]="0" [attr.width]="bar.w" [attr.height]="bar.dark ? 30 : 20" [attr.fill]="bar.dark ? '#111' : '#777'"/>
+        }
+    </ng-template>
     </ng-container>
     `
 })
@@ -1254,11 +1285,37 @@ export class Bulletins implements OnInit {
         return `${line} L${pts[pts.length - 1].x.toFixed(1)},${baseY} L${pts[0].x.toFixed(1)},${baseY} Z`;
     }
 
+    trimestreFromSeq(seqLib: string): string {
+        const n = parseInt((seqLib.match(/\d+/) ?? ['1'])[0], 10);
+        return `Trimestre ${Math.ceil(n / 2)}`;
+    }
+
+    seqNumToTri(seqLib: string): number {
+        return Math.ceil(parseInt((seqLib.match(/\d+/) ?? ['1'])[0], 10) / 2);
+    }
+
+    getMention(avg: number | null): string {
+        if (avg === null) return '—';
+        if (avg >= 16) return 'EXCELLENT';
+        if (avg >= 14) return 'TRÈS BIEN';
+        if (avg >= 12) return 'BIEN';
+        if (avg >= 10) return 'ASSEZ BIEN';
+        return 'INSUFFISANT';
+    }
+
     moyClass(moy: number | null): string {
         if (moy === null) return '';
         if (moy >= 14) return 'bul-moy-hi';
         if (moy >= 10) return 'bul-moy-mid';
         return 'bul-moy-lo';
+    }
+
+    barcodeLines(text: string): Array<{x: number; w: number; dark: boolean}> {
+        const bits = Array.from(text || 'X').flatMap(c => {
+            const v = c.charCodeAt(0);
+            return [1, (v>>6)&1, (v>>5)&1, (v>>4)&1, (v>>3)&1, (v>>2)&1, (v>>1)&1, v&1, 0];
+        }).slice(0, 55);
+        return bits.map((b, i) => ({ x: i * 2, w: b ? 1.5 : 0.5, dark: b === 1 }));
     }
 
     // Barres de l'histogramme intégré au bulletin (viewBox 190×85, inner [22-180]×[10-70])
