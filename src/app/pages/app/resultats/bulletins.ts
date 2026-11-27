@@ -437,8 +437,10 @@ type Mode = 'sequence' | 'trimestre';
                             Tél : 222 00 00 00<br>
                             contact&#64;cobimag.cm
                             <div class="bul-barcode">
-                                <svg [attr.width]="112" [attr.height]="30" [attr.viewBox]="'0 0 112 30'" xmlns="http://www.w3.org/2000/svg">
-                                    <ng-container [ngTemplateOutlet]="barcodeTpl" [ngTemplateOutletContext]="{text: bul.eleveMatricule + bul.sequenceLibelle}"></ng-container>
+                                <svg width="112" height="30" viewBox="0 0 112 30">
+                                    @for (bar of barcodeLines(bul.eleveMatricule + bul.sequenceLibelle); track $index) {
+                                        <rect [attr.x]="bar.x" y="0" [attr.width]="bar.w" [attr.height]="bar.dark ? 30 : 18" [attr.fill]="bar.dark ? '#111' : '#ccc'"/>
+                                    }
                                 </svg>
                             </div>
                         </div>
@@ -631,8 +633,10 @@ type Mode = 'sequence' | 'trimestre';
                             Tél : 222 00 00 00<br>
                             contact&#64;cobimag.cm
                             <div class="bul-barcode">
-                                <svg [attr.width]="112" [attr.height]="30" [attr.viewBox]="'0 0 112 30'" xmlns="http://www.w3.org/2000/svg">
-                                    <ng-container [ngTemplateOutlet]="barcodeTpl" [ngTemplateOutletContext]="{text: bul.eleveMatricule + bul.sequenceLibelle}"></ng-container>
+                                <svg width="112" height="30" viewBox="0 0 112 30">
+                                    @for (bar of barcodeLines(bul.eleveMatricule + bul.sequenceLibelle); track $index) {
+                                        <rect [attr.x]="bar.x" y="0" [attr.width]="bar.w" [attr.height]="bar.dark ? 30 : 18" [attr.fill]="bar.dark ? '#111' : '#ccc'"/>
+                                    }
                                 </svg>
                             </div>
                         </div>
@@ -1034,12 +1038,6 @@ type Mode = 'sequence' | 'trimestre';
             </div>
         </ng-template>
 
-    <!-- Template code-barres SVG inline -->
-    <ng-template #barcodeTpl let-text="text">
-        @for (bar of barcodeLines(text); track $index) {
-            <rect [attr.x]="bar.x" [attr.y]="0" [attr.width]="bar.w" [attr.height]="bar.dark ? 30 : 20" [attr.fill]="bar.dark ? '#111' : '#777'"/>
-        }
-    </ng-template>
     </ng-container>
     `
 })
