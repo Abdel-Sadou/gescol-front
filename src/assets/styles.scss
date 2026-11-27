@@ -3,6 +3,24 @@
 @use './layout/layout.scss';
 @use './demo/demo.scss';
 
+/*
+ * Fix contrastes globaux — PrimeNG Aura + palette Surface COBIMAG
+ *
+ * Problème : Aura référence {surface.500} et {surface.700} comme couleurs de
+ * TEXTE dans plusieurs composants (ToggleButton, etc.). Notre palette Surface
+ * est orientée « fonds chauds » : surface.500 = #e2dacb (beige) → invisible
+ * sur fond beige. On surcharge les --p-* custom properties générées par Aura.
+ */
+:root {
+    /* ── ToggleButton / SelectButton (M/F, Par séquence…) ── */
+    --p-togglebutton-color:                var(--color-text-muted);  /* #736a5c — 4.75:1 ✓ */
+    --p-togglebutton-hover-color:          var(--color-text-body);   /* #2e3b32 — 13:1  ✓ */
+    --p-togglebutton-checked-color:        #ffffff;
+    --p-togglebutton-icon-color:           var(--color-text-muted);
+    --p-togglebutton-icon-hover-color:     var(--color-text-body);
+    --p-togglebutton-icon-checked-color:   #ffffff;
+}
+
 @media print {
   .sidebar,
   .topbar,
