@@ -156,8 +156,8 @@ type Mode = 'sequence' | 'trimestre';
             border: 1px solid #aaa; padding: 3px 5px; font-size: 10px; text-align: center;
         }
         .bul-table th { background: #1E7A3C; color: #fff; font-weight: 700; font-size: 9px; white-space: nowrap; letter-spacing:.02em; }
-        .bul-table td.bul-td-matiere { text-align: left; font-size: 10px; padding-left: 6px; color: #111; }
-        .bul-table td.bul-td-ens { text-align: left; font-size: 8px; color: #555; padding-left: 6px; font-style: italic; }
+        .bul-table td.bul-td-matiere { text-align: left; font-size: 10px; padding-left: 6px; color: #111; line-height: 1.4; }
+        .bul-table .bul-td-ens { display: block; font-size: 9px; color: #666; font-style: italic; margin-top: 1px; }
         .bul-groupe-row td {
             font-weight: 700; font-size: 10px; color: #fff;
             border-top: 1.5px solid rgba(0,0,0,.25); border-bottom: 1.5px solid rgba(0,0,0,.25);
