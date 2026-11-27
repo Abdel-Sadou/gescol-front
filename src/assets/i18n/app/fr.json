@@ -1074,7 +1074,8 @@
     "annuler": "Annuler",
     "chargement": "Chargement…",
     "imprimer": "Imprimer",
-    "exporterExcel": "Exporter Excel",
+    "exporterExcel": "Export .xlsx",
+    "exporterDocx": "Export .docx",
     "exportEnCours": "Export…"
   },
 

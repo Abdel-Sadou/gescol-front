@@ -13,7 +13,12 @@ import { DeleteConfirmDialogComponent } from '@/app/shared/components/delete-con
 import { EleveService, EleveResponse, EleveSearchParams, PageResponse } from '@/app/core/services/eleve.service';
 import { AuthService } from '@/app/core/services/auth.service';
 import { ParametrageService, NiveauResponse } from '@/app/core/services/parametrage.service';
-import { downloadCsv } from '@/app/shared/csv-export';
+function triggerDownload(blob: Blob, filename: string): void {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = filename; a.click();
+    URL.revokeObjectURL(url);
+}
 
 @Component({
     selector: 'app-eleve-liste',
@@ -45,7 +50,12 @@ import { downloadCsv } from '@/app/shared/csv-export';
                         [label]="exportLoading() ? t('commun.exportEnCours') : t('commun.exporterExcel')"
                         class="p-button-outlined p-button-secondary"
                         [loading]="exportLoading()"
-                        (click)="exporterCsv()"></button>
+                        (click)="exporterXlsx()"></button>
+                    <button pButton icon="pi pi-file-word"
+                        [label]="exportDocxLoading() ? t('commun.exportEnCours') : t('commun.exporterDocx')"
+                        class="p-button-outlined p-button-secondary"
+                        [loading]="exportDocxLoading()"
+                        (click)="exporterDocx()"></button>
                     @if (canCreate()) {
                         <button pButton icon="pi pi-plus" [label]="t('eleves.nouveau')"
                             class="p-button-success"
@@ -131,7 +141,8 @@ export class EleveListe implements OnInit {
     readonly data         = signal<PageResponse<EleveResponse> | 'error' | undefined>(undefined);
     readonly successMsg   = signal<string | null>(null);
     readonly niveaux      = signal<NiveauResponse[]>([]);
-    readonly exportLoading = signal(false);
+    readonly exportLoading     = signal(false);
+    readonly exportDocxLoading = signal(false);
 
     filters: EleveSearchParams = {};
 
@@ -146,20 +157,21 @@ export class EleveListe implements OnInit {
 
     imprimer(): void { window.print(); }
 
-    exporterCsv(): void {
+    exporterXlsx(): void {
         if (this.exportLoading()) return;
         this.exportLoading.set(true);
-        this.eleveService.rechercher(this.pendingFilters, 0, 10000, this.currentSort).subscribe({
-            next: res => {
-                const headers = ['Matricule', 'Nom', 'Prénom', 'Sexe', 'Date de naissance', 'Classe', 'Sous-système', 'Redoublant'];
-                const rows = res.content.map(e => [
-                    e.matricule, e.nom, e.prenom, e.sexe, e.dateNaissance,
-                    e.classeLibelle, e.sousSysteme ?? '', e.redoublant ? 'Oui' : 'Non'
-                ]);
-                downloadCsv('eleves.csv', headers, rows);
-                this.exportLoading.set(false);
-            },
+        this.eleveService.exportXlsx(this.pendingFilters).subscribe({
+            next: blob => { triggerDownload(blob, 'eleves.xlsx'); this.exportLoading.set(false); },
             error: () => this.exportLoading.set(false)
+        });
+    }
+
+    exporterDocx(): void {
+        if (this.exportDocxLoading()) return;
+        this.exportDocxLoading.set(true);
+        this.eleveService.exportDocx(this.pendingFilters).subscribe({
+            next: blob => { triggerDownload(blob, 'eleves.docx'); this.exportDocxLoading.set(false); },
+            error: () => this.exportDocxLoading.set(false)
         });
     }
 

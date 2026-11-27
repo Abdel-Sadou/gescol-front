@@ -1167,7 +1167,8 @@
     "annuler": "Cancel",
     "chargement": "Loading…",
     "imprimer": "Print",
-    "exporterExcel": "Export Excel",
+    "exporterExcel": "Export .xlsx",
+    "exporterDocx": "Export .docx",
     "exportEnCours": "Exporting…"
   },
 

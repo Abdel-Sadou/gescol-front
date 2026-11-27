@@ -11,8 +11,14 @@ import { MessageModule } from 'primeng/message';
 import { GescolTableComponent, ColDef, GescolLoadEvent } from '@/app/shared/components/gescol-table.component';
 import { DeleteConfirmDialogComponent } from '@/app/shared/components/delete-confirm-dialog.component';
 import { PersonnelService, PersonnelResponse, PersonnelSearchParams } from '@/app/core/services/personnel.service';
-import { downloadCsv } from '@/app/shared/csv-export';
 import { UtilisateurService, RoleStaff } from '@/app/core/services/utilisateur.service';
+
+function triggerDownload(blob: Blob, filename: string): void {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = filename; a.click();
+    URL.revokeObjectURL(url);
+}
 import { AuthService } from '@/app/core/services/auth.service';
 import { PageResponse } from '@/app/core/services/eleve.service';
 
@@ -43,7 +49,12 @@ const ROLES_STAFF: RoleStaff[] = ['SUPER_ADMIN', 'SECRETARIAT', 'ECONOMAT', 'ENS
                         [label]="exportLoading() ? t('commun.exportEnCours') : t('commun.exporterExcel')"
                         class="p-button-outlined p-button-secondary"
                         [loading]="exportLoading()"
-                        (click)="exporterCsv()"></button>
+                        (click)="exporterXlsx()"></button>
+                    <button pButton icon="pi pi-file-word"
+                        [label]="exportDocxLoading() ? t('commun.exportEnCours') : t('commun.exporterDocx')"
+                        class="p-button-outlined p-button-secondary"
+                        [loading]="exportDocxLoading()"
+                        (click)="exporterDocx()"></button>
                     @if (canModify()) {
                         <button pButton icon="pi pi-plus" [label]="t('personnel.nouveau')"
                             class="p-button-success"
@@ -255,7 +266,8 @@ export class PersonnelListe implements OnInit {
 
     readonly data          = signal<PageResponse<PersonnelResponse> | 'error' | undefined>(undefined);
     readonly successMsg    = signal<string | null>(null);
-    readonly exportLoading = signal(false);
+    readonly exportLoading     = signal(false);
+    readonly exportDocxLoading = signal(false);
 
     filters: PersonnelSearchParams = {};
     private pendingFilters: PersonnelSearchParams = {};
@@ -387,21 +399,21 @@ export class PersonnelListe implements OnInit {
 
     imprimer(): void { window.print(); }
 
-    exporterCsv(): void {
+    exporterXlsx(): void {
         if (this.exportLoading()) return;
         this.exportLoading.set(true);
-        this.personnelService.rechercher(this.pendingFilters, 0, 10000, this.currentSort).subscribe({
-            next: res => {
-                const headers = ['Matricule', 'Nom', 'Prénom', 'Type', 'Contrat', 'Fonction', 'Téléphone', 'Email', 'Date embauche', 'Statut'];
-                const rows = res.content.map(p => [
-                    p.matricule, p.nom, p.prenom, p.typePersonnel, p.typeContrat,
-                    p.fonction ?? '', p.telephone ?? '', p.email ?? '',
-                    p.dateEmbauche ?? '', p.actif ? 'Actif' : 'Inactif'
-                ]);
-                downloadCsv('personnel.csv', headers, rows);
-                this.exportLoading.set(false);
-            },
+        this.personnelService.exportXlsx(this.pendingFilters).subscribe({
+            next: blob => { triggerDownload(blob, 'personnel.xlsx'); this.exportLoading.set(false); },
             error: () => this.exportLoading.set(false)
+        });
+    }
+
+    exporterDocx(): void {
+        if (this.exportDocxLoading()) return;
+        this.exportDocxLoading.set(true);
+        this.personnelService.exportDocx(this.pendingFilters).subscribe({
+            next: blob => { triggerDownload(blob, 'personnel.docx'); this.exportDocxLoading.set(false); },
+            error: () => this.exportDocxLoading.set(false)
         });
     }
 
