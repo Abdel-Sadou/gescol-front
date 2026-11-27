@@ -175,9 +175,9 @@ type Mode = 'sequence' | 'trimestre';
         .bul-bottom { display: grid; grid-template-columns: 1fr 1fr; border-top: 2px solid #333; }
         .bul-travail, .bul-discipline { padding: 6px; }
         .bul-section-title { font-weight: 700; font-size: 10px; margin-bottom: 4px; border-bottom: 1px solid #aaa; padding-bottom: 2px; }
-        .bul-sumtable { width: 100%; border-collapse: collapse; font-size: 9px; }
-        .bul-sumtable th, .bul-sumtable td { border: 1px solid #aaa; padding: 2px 4px; text-align: center; }
-        .bul-sumtable th { background: #e8e8e8; font-weight: 700; }
+        .bul-sumtable { width: 100%; border-collapse: collapse; font-size: 8.5px; }
+        .bul-sumtable th, .bul-sumtable td { border: 1px solid #aaa; padding: 2px 3px; text-align: center; }
+        .bul-sumtable th { background: #e8e8e8; font-weight: 700; white-space: nowrap; font-size: 7.5px; }
         .bul-print-bar {
             display: flex; justify-content: flex-end; gap: 10px; align-items: center;
             padding: 10px 0 6px;
@@ -548,7 +548,7 @@ type Mode = 'sequence' | 'trimestre';
                             <div class="bul-section-title">DISCIPLINE</div>
                             <table class="bul-sumtable">
                                 <thead>
-                                    <tr><th>Abs.Inj (H)</th><th>Abs.J (H)</th><th>Retards (H)</th><th>Avert.</th><th>Blâmes</th><th>Exclu.(J)</th></tr>
+                                    <tr><th>Abs.Inj</th><th>Abs.Just</th><th>Retards</th><th>Avert.</th><th>Blâmes</th><th>Exclu.</th></tr>
                                 </thead>
                                 <tbody>
                                     <tr>
