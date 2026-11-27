@@ -648,9 +648,16 @@ type Mode = 'sequence' | 'trimestre';
                                 Class: <b>{{ bul.classeLibelle }}</b> &nbsp;|&nbsp;
                                 Roll: <b>{{ bul.effectifClasse }}</b>
                             </div>
+                            <div class="bul-student-meta">
+                                Sub-system: <b>{{ bul.sousSysteme }}</b> &nbsp;|&nbsp;
+                                Repeater: <b>{{ bul.redoublant ? 'Yes' : 'No' }}</b>
+                            </div>
+                            <div class="bul-prof-line">Class Teacher: —</div>
                         </div>
                         <div class="bul-student-right">
                             <b>{{ bul.redoublant ? 'Repeater' : 'Not a repeater' }}</b>
+                            <div class="bul-rang-band">Rank: <b [class]="bul.travail.rang === 1 ? 'bul-rang-1' : ''">{{ bul.travail.rang ?? '—' }}/{{ bul.effectifClasse }}</b></div>
+                            <div class="bul-rang-band">Roll: {{ bul.effectifClasse }} pupil{{ bul.effectifClasse > 1 ? 's' : '' }}</div>
                         </div>
                     </div>
                     <!-- Marks table (flat — no groups in anglophone) -->
@@ -674,10 +681,10 @@ type Mode = 'sequence' | 'trimestre';
                                         {{ ligne.matiereLibelle }}<br>
                                         <span class="bul-td-ens">{{ ligne.enseignantNom ?? '' }}</span>
                                     </td>
-                                    <td>{{ ligne.moy !== null ? ligne.moy : '—' }}</td>
+                                    <td [class]="moyClass(ligne.moy)">{{ ligne.moy !== null ? ligne.moy : '—' }}</td>
                                     <td>{{ ligne.coef }}</td>
                                     <td>{{ ligne.total !== null ? ligne.total : '—' }}</td>
-                                    <td>{{ ligne.rang !== null ? ligne.rang : '—' }}</td>
+                                    <td [class]="ligne.rang === 1 ? 'bul-rang-1' : ''">{{ ligne.rang !== null ? ligne.rang : '—' }}</td>
                                     <td>{{ ligne.moyClasse !== null ? ligne.moyClasse : '—' }}</td>
                                     <td>{{ ligne.minClasse !== null ? ligne.minClasse : '—' }}/{{ ligne.maxClasse !== null ? ligne.maxClasse : '—' }}</td>
                                     <td><span [class]="'bul-ang-grade ' + gradeAng(ligne.moy)">{{ gradeAng(ligne.moy) }}</span></td>
@@ -715,15 +722,16 @@ type Mode = 'sequence' | 'trimestre';
                                 </thead>
                                 <tbody>
                                     <tr>
-                                        <td>{{ bul.discipline.absencesInjustifiees || '' }}</td>
-                                        <td>{{ bul.discipline.absencesJustifiees || '' }}</td>
-                                        <td>{{ bul.discipline.retards || '' }}</td>
-                                        <td>{{ bul.discipline.avertissements || '' }}</td>
-                                        <td>{{ bul.discipline.blames || '' }}</td>
-                                        <td>{{ bul.discipline.exclusions || '' }}</td>
+                                        <td>{{ bul.discipline.absencesInjustifiees || '—' }}</td>
+                                        <td>{{ bul.discipline.absencesJustifiees || '—' }}</td>
+                                        <td>{{ bul.discipline.retards || '—' }}</td>
+                                        <td>{{ bul.discipline.avertissements || '—' }}</td>
+                                        <td>{{ bul.discipline.blames || '—' }}</td>
+                                        <td>{{ bul.discipline.exclusions || '—' }}</td>
                                     </tr>
                                 </tbody>
                             </table>
+                            <div style="font-size:7.5px;margin-top:3px;color:#555">Class council note: —</div>
                         </div>
                     </div>
                     <!-- ── Grade evolution chart + signatures ── -->
