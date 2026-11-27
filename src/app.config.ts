@@ -109,6 +109,37 @@ const CobimagPreset = definePreset(Aura, {
                 }
             }
         }
+    },
+    /*
+     * Surcharge des composants dont Aura utilise {surface.N} comme couleur de
+     * texte — incompatible avec notre palette Surface orientée « fonds chauds »
+     * où surface.500 = #e2dacb (beige quasi-invisible sur fond beige).
+     */
+    components: {
+        togglebutton: {
+            colorScheme: {
+                light: {
+                    root: {
+                        background:         '{surface.0}',
+                        hoverBackground:    '{surface.200}',
+                        checkedBackground:  '{primary.700}',
+                        borderColor:        '{surface.400}',
+                        checkedBorderColor: '{primary.700}',
+                        color:              '{text.muted.color}',
+                        hoverColor:         '{text.color}',
+                        checkedColor:       '#ffffff',
+                    },
+                    content: {
+                        checkedBackground: '{primary.600}',
+                    },
+                    icon: {
+                        color:        '{text.muted.color}',
+                        hoverColor:   '{text.color}',
+                        checkedColor: '#ffffff',
+                    }
+                }
+            }
+        }
     }
 });
 
