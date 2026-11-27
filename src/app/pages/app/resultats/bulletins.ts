@@ -283,6 +283,12 @@ type Mode = 'sequence' | 'trimestre';
             .bul-print-bar { display: none; }
             :host { padding: 0; }
             .bl-step, .bl-mode-bar, h1, .bl-sub, .bl-chart-card { display: none; }
+            /* Forcer la reproduction des couleurs de fond à l'impression */
+            * {
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+                color-adjust: exact !important;
+            }
         }
     `],
     template: `
