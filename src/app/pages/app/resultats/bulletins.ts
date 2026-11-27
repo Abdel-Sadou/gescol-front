@@ -144,8 +144,9 @@ type Mode = 'sequence' | 'trimestre';
         }
         .bul-logo-col { text-align: center; }
         .bul-logo-img { max-height: 60px; }
-        .bul-title-col { text-align: center; padding: 4px 16px; }
-        .bul-title { font-size: 14px; font-weight: 900; letter-spacing: 1px; margin-bottom: 2px; }
+        .bul-title-col { text-align: center; padding: 2px 16px; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+        .bul-stars { color: #E8650A; font-size: 9px; letter-spacing: 3px; }
+        .bul-title { font-size: 13px; font-weight: 900; letter-spacing: 1px; }
         .bul-annee { font-size: 11px; }
         .bul-eleve-info { display: grid; grid-template-columns: 1fr 1fr; border-bottom: 1px solid #333; }
         .bul-info-cell { padding: 4px 8px; font-size: 10px; }
@@ -154,19 +155,22 @@ type Mode = 'sequence' | 'trimestre';
         .bul-table th, .bul-table td {
             border: 1px solid #aaa; padding: 3px 5px; font-size: 10px; text-align: center;
         }
-        .bul-table th { background: #e8e8e8; font-weight: 700; font-size: 9px; white-space: nowrap; }
+        .bul-table th { background: #1E7A3C; color: #fff; font-weight: 700; font-size: 9px; white-space: nowrap; letter-spacing:.02em; }
         .bul-table td.bul-td-matiere { text-align: left; font-size: 10px; padding-left: 6px; }
         .bul-table td.bul-td-ens { text-align: left; font-size: 8px; color: #555; padding-left: 6px; }
         .bul-groupe-row td {
-            background: #c8c8c8; font-weight: 700; font-size: 10px;
-            border-top: 2px solid #333; border-bottom: 2px solid #333;
+            font-weight: 700; font-size: 10px; color: #fff;
+            border-top: 1.5px solid rgba(0,0,0,.25); border-bottom: 1.5px solid rgba(0,0,0,.25);
             padding: 4px 6px;
         }
         .bul-groupe-row td:first-child { text-align: left; }
+        .bul-groupe-1 td { background: #1E7A3C; }
+        .bul-groupe-2 td { background: #2a9448; }
+        .bul-groupe-3 td { background: #E8650A; }
         .bul-bande-row td {
-            background: #555; color: #fff; font-weight: 700; font-size: 10px;
-            border-top: 2px solid #333; border-bottom: 2px solid #333;
-            padding: 4px 6px;
+            background: #1a1a1a; color: #fff; font-weight: 700; font-size: 10px;
+            border-top: 2px solid #111; border-bottom: 2px solid #111;
+            padding: 4px 6px; letter-spacing:.02em;
         }
         .bul-bottom { display: grid; grid-template-columns: 1fr 1fr; border-top: 2px solid #333; }
         .bul-travail, .bul-discipline { padding: 6px; }
@@ -178,7 +182,59 @@ type Mode = 'sequence' | 'trimestre';
             display: flex; justify-content: flex-end; gap: 10px; align-items: center;
             padding: 10px 0 6px;
         }
-        /* ── Graphique évolution ── */
+        /* ── Bande eleve redesignee ── */
+        .bul-student-band {
+            display: grid; grid-template-columns: 58px 1fr auto;
+            gap: 8px; padding: 6px 8px;
+            border-bottom: 1px solid #333;
+            border-left: 4px solid #1E7A3C;
+            align-items: center;
+        }
+        .bul-photo-box {
+            width: 54px; height: 66px; background: #e8e8e8;
+            border: 1px solid #bbb; display: flex; align-items: center;
+            justify-content: center; font-size: 7px; color: #888;
+            text-align: center; flex-shrink: 0;
+        }
+        .bul-student-name { font-size: 13px; font-weight: 800; margin-bottom: 3px; }
+        .bul-student-meta { font-size: 8.5px; color: #444; line-height: 1.6; }
+        .bul-student-meta b { color: #111; }
+        .bul-student-right { text-align: right; font-size: 8.5px; color: #444; }
+        .bul-student-right b { display: block; color: #111; font-size: 9px; }
+        .bul-rang-1 { color: #E8650A; font-weight: 700; }
+        .bul-moy-hi  { color: #1E7A3C; font-weight: 700; }
+        .bul-moy-mid { color: #b06000; font-weight: 700; }
+        .bul-moy-lo  { color: #c0392b; font-weight: 700; }
+        .bul-stamp-row {
+            display: flex; justify-content: flex-end;
+            padding: 4px 10px 6px; border-top: 1px solid #ddd;
+        }
+        .bul-stamp {
+            width: 70px; height: 70px; border-radius: 50%;
+            border: 2.5px solid #1E7A3C; display: flex;
+            flex-direction: column; align-items: center; justify-content: center;
+            opacity: .55; color: #1E7A3C; font-size: 6px; font-weight: 700;
+            text-align: center; letter-spacing: .05em; line-height: 1.4;
+            font-family: Arial, sans-serif;
+        }
+        /* ── Histogramme integre au bulletin (bas-gauche, style imprime) ── */
+        .bul-evo-row {
+            display: grid; grid-template-columns: 198px 1fr;
+            border-top: 1px solid #333;
+        }
+        .bul-evo-chart { border-right: 1px solid #ccc; padding: 4px 2px 0; }
+        .bul-evo-sigs {
+            display: grid; grid-template-columns: 1fr 1fr 1fr;
+            padding: 6px 8px 4px; gap: 6px; align-items: start;
+        }
+        .bul-evo-sig { text-align: center; }
+        .bul-evo-sig-title {
+            font-size: 7.5px; font-weight: 700; color: #111;
+            border-bottom: 1px solid #444; padding-bottom: 2px; margin-bottom: 26px;
+        }
+        .bul-evo-sig-name { font-size: 7px; color: #666; font-style: italic; margin-top: 2px; }
+
+        /* ── Graphique évolution (navigation) ── */
         .bl-chart-card {
             margin-top: 20px; margin-bottom: 24px;
             background: var(--color-surface);
@@ -353,26 +409,36 @@ type Mode = 'sequence' | 'trimestre';
                             </div>
                         </div>
                         <div class="bul-title-col">
+                            <img src="/assets/logo-cobimag.png" alt="Logo" style="width:58px;height:58px;border-radius:50%;object-fit:cover;">
+                            <div class="bul-stars">★ ★ ★</div>
                             <div class="bul-title">BULLETIN — {{ bul.sequenceLibelle | uppercase }}</div>
                             <div class="bul-annee">Année scolaire {{ bul.anneeScolaire }}</div>
                         </div>
-                        <div style="text-align:right;font-size:9px;line-height:1.5">
-                            <b>{{ bul.etablissementNom }}</b>
+                        <div style="text-align:right;font-size:8.5px;line-height:1.6">
+                            <b style="font-size:10px">{{ bul.etablissementNom }}</b><br>
+                            Yaoundé, Cameroun
                         </div>
                     </div>
                     <!-- Infos élève -->
-                    <div class="bul-eleve-info">
-                        <div class="bul-info-cell">
-                            <b>{{ bul.eleveMatricule }}</b> — {{ bul.elevePrenom }} {{ bul.eleveNom }}
+                    <div class="bul-student-band">
+                        <div class="bul-photo-box">Photo<br>élève</div>
+                        <div>
+                            <div class="bul-student-name">{{ bul.eleveNom }} {{ bul.elevePrenom }}</div>
+                            <div class="bul-student-meta">
+                                Matricule : <b>{{ bul.eleveMatricule }}</b> &nbsp;|&nbsp;
+                                Né(e) le : <b>{{ bul.dateNaissanceFormatee ?? '—' }} à {{ bul.lieuNaissance ?? '—' }}</b>
+                            </div>
+                            <div class="bul-student-meta">
+                                Classe : <b>{{ bul.classeLibelle }}</b> &nbsp;|&nbsp;
+                                Effectif : <b>{{ bul.effectifClasse }}</b>
+                            </div>
+                            <div class="bul-student-meta">
+                                Sous-système : <b>{{ bul.sousSysteme }}</b> &nbsp;|&nbsp;
+                                Redoublant : <b>{{ bul.redoublant ? 'Oui' : 'Non' }}</b>
+                            </div>
                         </div>
-                        <div class="bul-info-cell" style="text-align:right">
-                            Né(e) le {{ bul.dateNaissanceFormatee ?? '—' }} à {{ bul.lieuNaissance ?? '—' }}
-                        </div>
-                        <div class="bul-info-cell">
-                            <b>Classe :</b> {{ bul.classeLibelle }} &nbsp;|&nbsp; <b>Effectif :</b> {{ bul.effectifClasse }}
-                        </div>
-                        <div class="bul-info-cell" style="text-align:right">
-                            {{ bul.redoublant ? 'Redoublant' : 'Non redoublant' }}
+                        <div class="bul-student-right">
+                            <b>{{ bul.redoublant ? 'Redoublant' : 'Non redoublant' }}</b>
                         </div>
                     </div>
                     <!-- Tableau des notes -->
@@ -401,19 +467,19 @@ type Mode = 'sequence' | 'trimestre';
                                         </td>
                                         <td>{{ ligne.dp !== null ? ligne.dp : '—' }}</td>
                                         <td>{{ ligne.dh !== null ? ligne.dh : '—' }}</td>
-                                        <td>{{ ligne.moy !== null ? ligne.moy : '—' }}</td>
+                                        <td [class]="moyClass(ligne.moy)">{{ ligne.moy !== null ? ligne.moy : '—' }}</td>
                                         <td>{{ ligne.coef }}</td>
                                         <td>{{ ligne.total !== null ? ligne.total : '—' }}</td>
-                                        <td>{{ ligne.rang !== null ? ligne.rang : '—' }}</td>
+                                        <td [class]="ligne.rang === 1 ? 'bul-rang-1' : ''">{{ ligne.rang !== null ? ligne.rang : '—' }}</td>
                                         <td>{{ ligne.moyClasse !== null ? ligne.moyClasse : '—' }}</td>
                                         <td>{{ ligne.minClasse !== null ? ligne.minClasse : '—' }}/{{ ligne.maxClasse !== null ? ligne.maxClasse : '—' }}</td>
                                         <td>{{ ligne.appreciation ?? '—' }}</td>
                                     </tr>
                                 }
                                 @if (groupe.groupeNum > 0) {
-                                    <tr class="bul-groupe-row">
+                                    <tr class="bul-groupe-row" [class]="'bul-groupe-' + groupe.groupeNum">
                                         <td colspan="4">GROUPE {{ groupe.groupeNum }} — Points : {{ groupe.totalPoints }}/{{ groupe.totalPointsMax }} &nbsp; Coef : {{ groupe.totalCoef }}</td>
-                                        <td colspan="6">Moyenne : {{ groupe.moyenneGroupe !== null ? groupe.moyenneGroupe : '—' }}/20,00 — {{ groupe.mention ?? '' }}</td>
+                                        <td colspan="6" style="text-align:right">Moyenne : {{ groupe.moyenneGroupe !== null ? groupe.moyenneGroupe : '—' }}/20,00 — {{ groupe.mention ?? '' }}</td>
                                     </tr>
                                 }
                             }
@@ -472,6 +538,48 @@ type Mode = 'sequence' | 'trimestre';
                             </table>
                         </div>
                     </div>
+                    <!-- ── Histogramme + signatures ── -->
+                    @if (bulletinBars().length > 0) {
+                    <div class="bul-evo-row">
+                        <div class="bul-evo-chart">
+                            <svg viewBox="0 0 190 85" width="190" height="85">
+                                <text transform="translate(8,42) rotate(-90)" text-anchor="middle" font-size="7" font-family="Arial,sans-serif" fill="#333">Moy</text>
+                                <line x1="22" y1="70" x2="180" y2="70" stroke="#bbb" stroke-width="0.5"/>
+                                <text x="20" y="73" text-anchor="end" font-size="6" font-family="Arial,sans-serif" fill="#444">0</text>
+                                <line x1="22" y1="55" x2="180" y2="55" stroke="#bbb" stroke-width="0.5" stroke-dasharray="2,2"/>
+                                <text x="20" y="58" text-anchor="end" font-size="6" font-family="Arial,sans-serif" fill="#444">5</text>
+                                <line x1="22" y1="40" x2="180" y2="40" stroke="#bbb" stroke-width="0.5" stroke-dasharray="2,2"/>
+                                <text x="20" y="43" text-anchor="end" font-size="6" font-family="Arial,sans-serif" fill="#444">10</text>
+                                <line x1="22" y1="25" x2="180" y2="25" stroke="#bbb" stroke-width="0.5" stroke-dasharray="2,2"/>
+                                <text x="20" y="28" text-anchor="end" font-size="6" font-family="Arial,sans-serif" fill="#444">15</text>
+                                <line x1="22" y1="10" x2="180" y2="10" stroke="#bbb" stroke-width="0.5" stroke-dasharray="2,2"/>
+                                <text x="20" y="13" text-anchor="end" font-size="6" font-family="Arial,sans-serif" fill="#444">20</text>
+                                <line x1="22" y1="10" x2="22" y2="70" stroke="#333" stroke-width="0.8"/>
+                                <line x1="22" y1="70" x2="180" y2="70" stroke="#333" stroke-width="0.8"/>
+                                @for (bar of bulletinBars(); track bar.xLabel) {
+                                    <rect [attr.x]="bar.x" [attr.y]="bar.y" [attr.width]="bar.w" [attr.height]="bar.h" fill="#1E7A3C"/>
+                                    <text [attr.x]="bar.cx" [attr.y]="bar.y - 2" text-anchor="middle" font-size="7" font-weight="bold" font-family="Arial,sans-serif" fill="#222">{{ bar.valueLabel }}</text>
+                                    <text [attr.x]="bar.cx" y="79" text-anchor="middle" font-size="6" font-family="Arial,sans-serif" fill="#444">{{ bar.xLabel }}</text>
+                                }
+                                <text x="101" y="85" text-anchor="middle" font-size="7" font-family="Arial,sans-serif" fill="#333">Séquence</text>
+                            </svg>
+                        </div>
+                        <div class="bul-evo-sigs">
+                            <div class="bul-evo-sig"><div class="bul-evo-sig-title">Visa des parents</div></div>
+                            <div class="bul-evo-sig">
+                                <div class="bul-evo-sig-title">LE(LA) TITULAIRE</div>
+                                <div class="bul-evo-sig-name">M./Mme _______________</div>
+                            </div>
+                            <div class="bul-evo-sig">
+                                <div class="bul-evo-sig-title">PRÉFET DES ÉTUDES</div>
+                                <div class="bul-evo-sig-name">M./Mme _______________</div>
+                            </div>
+                        </div>
+                    </div>
+                    }
+                    <div class="bul-stamp-row">
+                        <div class="bul-stamp">{{ bul.etablissementNom }}<br>CACHET<br>OFFICIEL</div>
+                    </div>
                 </div>
                 }
 
@@ -488,26 +596,32 @@ type Mode = 'sequence' | 'trimestre';
                             </div>
                         </div>
                         <div class="bul-title-col">
+                            <img src="/assets/logo-cobimag.png" alt="Logo" style="width:58px;height:58px;border-radius:50%;object-fit:cover;">
+                            <div class="bul-stars">★ ★ ★</div>
                             <div class="bul-title">REPORT CARD — {{ bul.sequenceLibelle | uppercase }}</div>
                             <div class="bul-annee">School Year {{ bul.anneeScolaire }}</div>
                         </div>
-                        <div style="text-align:right;font-size:9px;line-height:1.5">
-                            <b>{{ bul.etablissementNom }}</b>
+                        <div style="text-align:right;font-size:8.5px;line-height:1.6">
+                            <b style="font-size:10px">{{ bul.etablissementNom }}</b><br>
+                            Yaoundé, Cameroun
                         </div>
                     </div>
                     <!-- Student info -->
-                    <div class="bul-eleve-info">
-                        <div class="bul-info-cell">
-                            <b>{{ bul.eleveMatricule }}</b> — {{ bul.elevePrenom }} {{ bul.eleveNom }}
+                    <div class="bul-student-band">
+                        <div class="bul-photo-box">Photo<br>pupil</div>
+                        <div>
+                            <div class="bul-student-name">{{ bul.eleveNom }} {{ bul.elevePrenom }}</div>
+                            <div class="bul-student-meta">
+                                Reg. No: <b>{{ bul.eleveMatricule }}</b> &nbsp;|&nbsp;
+                                Born: <b>{{ bul.dateNaissanceFormatee ?? '—' }} at {{ bul.lieuNaissance ?? '—' }}</b>
+                            </div>
+                            <div class="bul-student-meta">
+                                Class: <b>{{ bul.classeLibelle }}</b> &nbsp;|&nbsp;
+                                Roll: <b>{{ bul.effectifClasse }}</b>
+                            </div>
                         </div>
-                        <div class="bul-info-cell" style="text-align:right">
-                            Born on {{ bul.dateNaissanceFormatee ?? '—' }} at {{ bul.lieuNaissance ?? '—' }}
-                        </div>
-                        <div class="bul-info-cell">
-                            <b>Class:</b> {{ bul.classeLibelle }} &nbsp;|&nbsp; <b>Roll:</b> {{ bul.effectifClasse }}
-                        </div>
-                        <div class="bul-info-cell" style="text-align:right">
-                            {{ bul.redoublant ? 'Repeater' : 'Not a repeater' }}
+                        <div class="bul-student-right">
+                            <b>{{ bul.redoublant ? 'Repeater' : 'Not a repeater' }}</b>
                         </div>
                     </div>
                     <!-- Marks table (flat — no groups in anglophone) -->
@@ -582,6 +696,48 @@ type Mode = 'sequence' | 'trimestre';
                                 </tbody>
                             </table>
                         </div>
+                    </div>
+                    <!-- ── Grade evolution chart + signatures ── -->
+                    @if (bulletinBars().length > 0) {
+                    <div class="bul-evo-row">
+                        <div class="bul-evo-chart">
+                            <svg viewBox="0 0 190 85" width="190" height="85">
+                                <text transform="translate(8,42) rotate(-90)" text-anchor="middle" font-size="7" font-family="Arial,sans-serif" fill="#333">Avg</text>
+                                <line x1="22" y1="70" x2="180" y2="70" stroke="#bbb" stroke-width="0.5"/>
+                                <text x="20" y="73" text-anchor="end" font-size="6" font-family="Arial,sans-serif" fill="#444">0</text>
+                                <line x1="22" y1="55" x2="180" y2="55" stroke="#bbb" stroke-width="0.5" stroke-dasharray="2,2"/>
+                                <text x="20" y="58" text-anchor="end" font-size="6" font-family="Arial,sans-serif" fill="#444">5</text>
+                                <line x1="22" y1="40" x2="180" y2="40" stroke="#bbb" stroke-width="0.5" stroke-dasharray="2,2"/>
+                                <text x="20" y="43" text-anchor="end" font-size="6" font-family="Arial,sans-serif" fill="#444">10</text>
+                                <line x1="22" y1="25" x2="180" y2="25" stroke="#bbb" stroke-width="0.5" stroke-dasharray="2,2"/>
+                                <text x="20" y="28" text-anchor="end" font-size="6" font-family="Arial,sans-serif" fill="#444">15</text>
+                                <line x1="22" y1="10" x2="180" y2="10" stroke="#bbb" stroke-width="0.5" stroke-dasharray="2,2"/>
+                                <text x="20" y="13" text-anchor="end" font-size="6" font-family="Arial,sans-serif" fill="#444">20</text>
+                                <line x1="22" y1="10" x2="22" y2="70" stroke="#333" stroke-width="0.8"/>
+                                <line x1="22" y1="70" x2="180" y2="70" stroke="#333" stroke-width="0.8"/>
+                                @for (bar of bulletinBars(); track bar.xLabel) {
+                                    <rect [attr.x]="bar.x" [attr.y]="bar.y" [attr.width]="bar.w" [attr.height]="bar.h" fill="#1E7A3C"/>
+                                    <text [attr.x]="bar.cx" [attr.y]="bar.y - 2" text-anchor="middle" font-size="7" font-weight="bold" font-family="Arial,sans-serif" fill="#222">{{ bar.valueLabel }}</text>
+                                    <text [attr.x]="bar.cx" y="79" text-anchor="middle" font-size="6" font-family="Arial,sans-serif" fill="#444">{{ bar.xLabel }}</text>
+                                }
+                                <text x="101" y="85" text-anchor="middle" font-size="7" font-family="Arial,sans-serif" fill="#333">Sequence</text>
+                            </svg>
+                        </div>
+                        <div class="bul-evo-sigs">
+                            <div class="bul-evo-sig"><div class="bul-evo-sig-title">Parent's signature</div></div>
+                            <div class="bul-evo-sig">
+                                <div class="bul-evo-sig-title">CLASS TEACHER</div>
+                                <div class="bul-evo-sig-name">Mr./Mrs. _______________</div>
+                            </div>
+                            <div class="bul-evo-sig">
+                                <div class="bul-evo-sig-title">ACADEMIC PREFECT</div>
+                                <div class="bul-evo-sig-name">Mr./Mrs. _______________</div>
+                            </div>
+                        </div>
+                    </div>
+                    }
+                    <div class="bul-stamp-row">
+                        <div class="bul-stamp">{{ bul.etablissementNom }}<br>OFFICIAL<br>STAMP</div>
                     </div>
                 </div>
                 }
@@ -1090,6 +1246,31 @@ export class Bulletins implements OnInit {
         const baseY = 176;
         const line  = pts.map((p, i) => `${i === 0 ? 'M' : 'L'}${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
         return `${line} L${pts[pts.length - 1].x.toFixed(1)},${baseY} L${pts[0].x.toFixed(1)},${baseY} Z`;
+    }
+
+    moyClass(moy: number | null): string {
+        if (moy === null) return '';
+        if (moy >= 14) return 'bul-moy-hi';
+        if (moy >= 10) return 'bul-moy-mid';
+        return 'bul-moy-lo';
+    }
+
+    // Barres de l'histogramme intégré au bulletin (viewBox 190×85, inner [22-180]×[10-70])
+    bulletinBars(): Array<{x: number; y: number; w: number; h: number; cx: number; valueLabel: string; xLabel: string}> {
+        const pts = this.evolutionData().filter(p => p.moyenne !== null);
+        if (!pts.length) return [];
+        const n = pts.length;
+        const areaLeft = 22, areaRight = 180, areaTop = 10, areaBottom = 70;
+        const areaW = areaRight - areaLeft, areaH = areaBottom - areaTop;
+        const spacing = areaW / n;
+        const barW = Math.min(spacing * 0.6, 30);
+        return pts.map((pt, i) => {
+            const h = Math.max((pt.moyenne! / 20) * areaH, 1);
+            const x = areaLeft + i * spacing + (spacing - barW) / 2;
+            return { x, y: areaBottom - h, w: barW, h, cx: x + barW / 2,
+                valueLabel: pt.moyenne!.toFixed(2),
+                xLabel: pt.sequenceLibelle.replace(/[Ss]é?quence\s+/i, '') };
+        });
     }
 
     downloadPdf(): void {
