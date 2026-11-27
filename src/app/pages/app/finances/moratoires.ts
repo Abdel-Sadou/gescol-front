@@ -415,7 +415,8 @@ import {
                         (onSelect)="loadHistorique()" (onClear)="loadHistorique()"
                         style="width:140px">
                     </p-datepicker>
-                    <input pInputText type="text" [(ngModel)]="filtreClasse"
+                    <input pInputText type="text"
+                        [ngModel]="filtreClasse()" (ngModelChange)="filtreClasse.set($event)"
                         style="width:140px"
                         [placeholder]="t('finances.moratoires.filtreClasse')">
                 </div>
@@ -476,7 +477,7 @@ export class Moratoires implements OnInit {
     filtreStatut: StatutMoratoire | null = null;
     filtreDebut: Date | null = null;
     filtreFin: Date | null = null;
-    filtreClasse = '';
+    readonly filtreClasse = signal('');
 
     readonly today = new Date();
 
@@ -492,7 +493,7 @@ export class Moratoires implements OnInit {
     readonly loadingHisto    = signal(false);
 
     readonly filtreHisto = computed(() => {
-        const classe = this.filtreClasse.trim().toLowerCase();
+        const classe = this.filtreClasse().trim().toLowerCase();
         if (!classe) return this.historique();
         return this.historique().filter(m =>
             (m.classeLibelle ?? '').toLowerCase().includes(classe)
