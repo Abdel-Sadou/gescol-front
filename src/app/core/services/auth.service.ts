@@ -58,6 +58,14 @@ export class AuthService {
 
     readonly role = computed<Role | null>(() => this.currentUser()?.roles?.[0] ?? null);
 
+    hasPermission(permission: string): boolean {
+        return this.currentUser()?.permissions?.includes(permission) ?? false;
+    }
+
+    hasRole(role: Role): boolean {
+        return this.currentUser()?.roles?.includes(role) ?? false;
+    }
+
     async login(credentials: LoginCredentials): Promise<void> {
         const res = await firstValueFrom(
             this.http.post<AuthResponse>('/api/auth/login', credentials)

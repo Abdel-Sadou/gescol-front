@@ -264,30 +264,9 @@ export class CreneauForm implements OnInit {
     readonly enseignantsLoading = signal(false);
 
     readonly classeOptions      = signal<{ label: string; value: string }[]>([]);
-    private readonly _allCoeffs = signal<import('@/app/core/services/parametrage.service').CoefficientResponse[]>([]);
-    private readonly _allPersonnel = signal<import('@/app/core/services/personnel.service').PersonnelResponse[]>([]);
 
-    readonly matiereOptions = computed(() => {
-        const classeId = this._draft().classeId;
-        if (!classeId) return [];
-        const seen = new Set<string>();
-        const opts: { label: string; value: string }[] = [];
-        for (const c of this._allCoeffs()) {
-            if (c.classeId === classeId && !seen.has(c.matiereId)) {
-                seen.add(c.matiereId);
-                opts.push({ value: c.matiereId, label: c.matiereLibelle });
-            }
-        }
-        return opts.sort((a, b) => a.label.localeCompare(b.label));
-    });
-
-    readonly enseignantOptions = computed(() => {
-        const matiereId = this._draft().matiereId;
-        if (!matiereId) return [];
-        return this._allPersonnel()
-            .filter(p => p.matiereIds.includes(matiereId))
-            .map(p => ({ value: p.id, label: `${p.prenom} ${p.nom}` }));
-    });
+    readonly matiereOptions  = signal<{ label: string; value: string }[]>([]);
+    readonly enseignantOptions = signal<{ label: string; value: string }[]>([]);
 
     private readonly _draft = signal<CreneauDraft>({ ...EMPTY_DRAFT });
     readonly draft = this._draft.asReadonly();
@@ -324,8 +303,15 @@ export class CreneauForm implements OnInit {
     patch<K extends keyof CreneauDraft>(key: K, value: CreneauDraft[K]): void {
         if (key === 'classeId') {
             this._draft.update(d => ({ ...d, classeId: value as string | null, matiereId: null, enseignantId: null }));
+            this.matiereOptions.set([]);
+            this.enseignantOptions.set([]);
+            const classeId = value as string | null;
+            if (classeId) this.loadMatieresForClasse(classeId);
         } else if (key === 'matiereId') {
             this._draft.update(d => ({ ...d, matiereId: value as string | null, enseignantId: null }));
+            this.enseignantOptions.set([]);
+            const matiereId = value as string | null;
+            if (matiereId) this.loadEnseignantsForMatiere(matiereId);
         } else {
             this._draft.update(d => ({ ...d, [key]: value }));
         }
@@ -337,8 +323,6 @@ export class CreneauForm implements OnInit {
         this.initClasseId     = this.route.snapshot.queryParamMap.get('classeId');
         this.initEnseignantId = this.route.snapshot.queryParamMap.get('enseignantId');
         this.loadClasses();
-        this.loadCoefficients();
-        this.loadEnseignants();
     }
 
     private loadClasses(): void {
@@ -354,30 +338,33 @@ export class CreneauForm implements OnInit {
                 this.classesLoading.set(false);
                 if (this.initClasseId) {
                     this._draft.update(d => ({ ...d, classeId: this.initClasseId }));
+                    this.loadMatieresForClasse(this.initClasseId);
                 }
             },
             error: () => this.classesLoading.set(false)
         });
     }
 
-    private loadCoefficients(): void {
+    private loadMatieresForClasse(classeId: string): void {
         this.coeffsLoading.set(true);
-        this.paramService.getCoefficients(0, 2000, 'matiereLibelle,asc').subscribe({
-            next: res => {
-                this._allCoeffs.set(res.content);
+        this.paramService.getMatieresByClasse(classeId).subscribe({
+            next: matieres => {
+                this.matiereOptions.set(matieres.map(m => ({ value: m.id, label: m.libelle })));
                 this.coeffsLoading.set(false);
             },
             error: () => this.coeffsLoading.set(false)
         });
     }
 
-    private loadEnseignants(): void {
+    private loadEnseignantsForMatiere(matiereId: string): void {
         this.enseignantsLoading.set(true);
-        this.personnelSvc.rechercher({ typePersonnel: 'ENSEIGNANT' }, 0, 200, 'nom,asc').subscribe({
-            next: res => {
-                this._allPersonnel.set(res.content);
+        this.personnelSvc.listerEnseignants(matiereId).subscribe({
+            next: enseignants => {
+                this.enseignantOptions.set(
+                    enseignants.map(p => ({ value: p.id, label: `${p.prenom} ${p.nom}` }))
+                );
                 this.enseignantsLoading.set(false);
-                if (this.initEnseignantId) {
+                if (this.initEnseignantId && !this._draft().enseignantId) {
                     this._draft.update(d => ({ ...d, enseignantId: this.initEnseignantId }));
                 }
             },

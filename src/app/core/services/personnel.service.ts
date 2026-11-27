@@ -22,6 +22,7 @@ export interface PersonnelResponse {
     indemniteTransport: number | null;
     numeroCompteBancaire: string | null;
     nomBanque: string | null;
+    photoUrl: string | null;
     matiereIds: string[];
     etablissementId: string;
     dateCreation: string;
@@ -41,6 +42,7 @@ export interface PersonnelRequest {
     indemniteTransport?: number;
     numeroCompteBancaire?: string;
     nomBanque?: string;
+    photoUrl?: string;
     actif?: boolean;
     matiereIds?: string[];
 }
@@ -94,5 +96,11 @@ export class PersonnelService {
 
     listerSansCompte(): Observable<PersonnelResponse[]> {
         return this.http.get<PersonnelResponse[]>('/api/personnel/sans-compte');
+    }
+
+    listerEnseignants(matiereId?: string): Observable<PersonnelResponse[]> {
+        let p = new HttpParams();
+        if (matiereId) p = p.set('matiereId', matiereId);
+        return this.http.get<PersonnelResponse[]>('/api/personnel/enseignants', { params: p });
     }
 }

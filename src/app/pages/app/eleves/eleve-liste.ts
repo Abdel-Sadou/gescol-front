@@ -101,7 +101,7 @@ import { downloadCsv } from '@/app/shared/csv-export';
                 [data]="data()"
                 [showView]="true"
                 [showEdit]="canCreate()"
-                [showDelete]="canCreate()"
+                [showDelete]="canDelete()"
                 (load)="onLoad($event)"
                 (view)="onView($event)"
                 (edit)="onEdit($event)"
@@ -170,6 +170,8 @@ export class EleveListe implements OnInit {
         const r = this.authService.role();
         return r === 'SUPER_ADMIN' || r === 'SECRETARIAT';
     });
+
+    readonly canDelete = computed(() => this.authService.hasPermission('ELEVE_SUPPRIMER'));
 
     ngOnInit(): void {
         const s = history.state;
