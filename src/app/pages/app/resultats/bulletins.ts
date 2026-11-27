@@ -147,7 +147,7 @@ type Mode = 'sequence' | 'trimestre';
         .bul-title-col { text-align: center; padding: 2px 16px; display: flex; flex-direction: column; align-items: center; gap: 2px; }
         .bul-stars { color: #E8650A; font-size: 9px; letter-spacing: 3px; }
         .bul-title { font-size: 13px; font-weight: 900; letter-spacing: 1px; }
-        .bul-annee { font-size: 11px; }
+        .bul-annee { font-size: 11px; color: #111; }
         .bul-eleve-info { display: grid; grid-template-columns: 1fr 1fr; border-bottom: 1px solid #333; }
         .bul-info-cell { padding: 4px 8px; font-size: 10px; }
         .bul-info-cell b { font-weight: 700; }
@@ -156,8 +156,8 @@ type Mode = 'sequence' | 'trimestre';
             border: 1px solid #aaa; padding: 3px 5px; font-size: 10px; text-align: center;
         }
         .bul-table th { background: #1E7A3C; color: #fff; font-weight: 700; font-size: 9px; white-space: nowrap; letter-spacing:.02em; }
-        .bul-table td.bul-td-matiere { text-align: left; font-size: 10px; padding-left: 6px; }
-        .bul-table td.bul-td-ens { text-align: left; font-size: 8px; color: #555; padding-left: 6px; }
+        .bul-table td.bul-td-matiere { text-align: left; font-size: 10px; padding-left: 6px; color: #111; }
+        .bul-table td.bul-td-ens { text-align: left; font-size: 8px; color: #555; padding-left: 6px; font-style: italic; }
         .bul-groupe-row td {
             font-weight: 700; font-size: 10px; color: #fff;
             border-top: 1.5px solid rgba(0,0,0,.25); border-bottom: 1.5px solid rgba(0,0,0,.25);
@@ -172,7 +172,7 @@ type Mode = 'sequence' | 'trimestre';
             border-top: 2px solid #111; border-bottom: 2px solid #111;
             padding: 4px 6px; letter-spacing:.02em;
         }
-        .bul-bottom { display: grid; grid-template-columns: 1fr 1fr; border-top: 2px solid #333; }
+        .bul-bottom { display: grid; grid-template-columns: 1fr 1fr; border-top: 2px solid #333; align-items: start; }
         .bul-travail, .bul-discipline { padding: 6px; }
         .bul-section-title { font-weight: 700; font-size: 10px; margin-bottom: 4px; border-bottom: 1px solid #aaa; padding-bottom: 2px; }
         .bul-sumtable { width: 100%; border-collapse: collapse; font-size: 8.5px; }
@@ -570,16 +570,10 @@ type Mode = 'sequence' | 'trimestre';
                         <div class="bul-evo-chart">
                             <svg viewBox="0 0 190 85" width="190" height="85">
                                 <text transform="translate(8,42) rotate(-90)" text-anchor="middle" font-size="7" font-family="Arial,sans-serif" fill="#333">Moy</text>
-                                <line x1="22" y1="70" x2="180" y2="70" stroke="#bbb" stroke-width="0.5"/>
-                                <text x="20" y="73" text-anchor="end" font-size="6" font-family="Arial,sans-serif" fill="#444">0</text>
-                                <line x1="22" y1="55" x2="180" y2="55" stroke="#bbb" stroke-width="0.5" stroke-dasharray="2,2"/>
-                                <text x="20" y="58" text-anchor="end" font-size="6" font-family="Arial,sans-serif" fill="#444">5</text>
-                                <line x1="22" y1="40" x2="180" y2="40" stroke="#bbb" stroke-width="0.5" stroke-dasharray="2,2"/>
-                                <text x="20" y="43" text-anchor="end" font-size="6" font-family="Arial,sans-serif" fill="#444">10</text>
-                                <line x1="22" y1="25" x2="180" y2="25" stroke="#bbb" stroke-width="0.5" stroke-dasharray="2,2"/>
-                                <text x="20" y="28" text-anchor="end" font-size="6" font-family="Arial,sans-serif" fill="#444">15</text>
-                                <line x1="22" y1="10" x2="180" y2="10" stroke="#bbb" stroke-width="0.5" stroke-dasharray="2,2"/>
-                                <text x="20" y="13" text-anchor="end" font-size="6" font-family="Arial,sans-serif" fill="#444">20</text>
+                                @for (tick of barAxisTicks(); track tick.label) {
+                                    <line x1="22" [attr.y1]="tick.y" x2="180" [attr.y2]="tick.y" stroke="#bbb" stroke-width="0.5" [attr.stroke-dasharray]="tick.dashed ? '2,2' : '0'"/>
+                                    <text x="20" [attr.y]="tick.y + 3" text-anchor="end" font-size="6" font-family="Arial,sans-serif" fill="#444">{{ tick.label }}</text>
+                                }
                                 <line x1="22" y1="10" x2="22" y2="70" stroke="#333" stroke-width="0.8"/>
                                 <line x1="22" y1="70" x2="180" y2="70" stroke="#333" stroke-width="0.8"/>
                                 @for (bar of bulletinBars(); track bar.xLabel) {
@@ -738,16 +732,10 @@ type Mode = 'sequence' | 'trimestre';
                         <div class="bul-evo-chart">
                             <svg viewBox="0 0 190 85" width="190" height="85">
                                 <text transform="translate(8,42) rotate(-90)" text-anchor="middle" font-size="7" font-family="Arial,sans-serif" fill="#333">Avg</text>
-                                <line x1="22" y1="70" x2="180" y2="70" stroke="#bbb" stroke-width="0.5"/>
-                                <text x="20" y="73" text-anchor="end" font-size="6" font-family="Arial,sans-serif" fill="#444">0</text>
-                                <line x1="22" y1="55" x2="180" y2="55" stroke="#bbb" stroke-width="0.5" stroke-dasharray="2,2"/>
-                                <text x="20" y="58" text-anchor="end" font-size="6" font-family="Arial,sans-serif" fill="#444">5</text>
-                                <line x1="22" y1="40" x2="180" y2="40" stroke="#bbb" stroke-width="0.5" stroke-dasharray="2,2"/>
-                                <text x="20" y="43" text-anchor="end" font-size="6" font-family="Arial,sans-serif" fill="#444">10</text>
-                                <line x1="22" y1="25" x2="180" y2="25" stroke="#bbb" stroke-width="0.5" stroke-dasharray="2,2"/>
-                                <text x="20" y="28" text-anchor="end" font-size="6" font-family="Arial,sans-serif" fill="#444">15</text>
-                                <line x1="22" y1="10" x2="180" y2="10" stroke="#bbb" stroke-width="0.5" stroke-dasharray="2,2"/>
-                                <text x="20" y="13" text-anchor="end" font-size="6" font-family="Arial,sans-serif" fill="#444">20</text>
+                                @for (tick of barAxisTicks(); track tick.label) {
+                                    <line x1="22" [attr.y1]="tick.y" x2="180" [attr.y2]="tick.y" stroke="#bbb" stroke-width="0.5" [attr.stroke-dasharray]="tick.dashed ? '2,2' : '0'"/>
+                                    <text x="20" [attr.y]="tick.y + 3" text-anchor="end" font-size="6" font-family="Arial,sans-serif" fill="#444">{{ tick.label }}</text>
+                                }
                                 <line x1="22" y1="10" x2="22" y2="70" stroke="#333" stroke-width="0.8"/>
                                 <line x1="22" y1="70" x2="180" y2="70" stroke="#333" stroke-width="0.8"/>
                                 @for (bar of bulletinBars(); track bar.xLabel) {
@@ -1316,19 +1304,44 @@ export class Bulletins implements OnInit {
         return bits.map((b, i) => ({ x: i * 2, w: b ? 1.5 : 0.5, dark: b === 1 }));
     }
 
+    // Echelle minimale intelligente pour l'histogramme (arrondie au 5 inférieur)
+    private barChartMin(): number {
+        const pts = this.evolutionData().filter(p => p.moyenne !== null);
+        if (!pts.length) return 0;
+        const minV = Math.min(...pts.map(p => p.moyenne as number));
+        return Math.max(0, Math.floor(minV / 5) * 5);
+    }
+
+    // Lignes de grille et labels de l'axe Y (dynamiques selon l'echelle)
+    barAxisTicks(): Array<{y: number; label: string; dashed: boolean}> {
+        const areaBottom = 70, areaH = 60;
+        const scaleMin = this.barChartMin();
+        const range = 20 - scaleMin;
+        const step = range <= 10 ? 2 : 5;
+        const result: Array<{y: number; label: string; dashed: boolean}> = [];
+        for (let v = scaleMin; v <= 20; v += step) {
+            const y = Math.round(areaBottom - (v - scaleMin) / range * areaH);
+            result.push({ y, label: String(v), dashed: v > scaleMin });
+        }
+        return result;
+    }
+
     // Barres de l'histogramme intégré au bulletin (viewBox 190×85, inner [22-180]×[10-70])
     bulletinBars(): Array<{x: number; y: number; w: number; h: number; cx: number; valueLabel: string; xLabel: string}> {
         const pts = this.evolutionData().filter(p => p.moyenne !== null);
         if (!pts.length) return [];
         const n = pts.length;
-        const areaLeft = 22, areaRight = 180, areaTop = 10, areaBottom = 70;
-        const areaW = areaRight - areaLeft, areaH = areaBottom - areaTop;
+        const areaLeft = 22, areaRight = 180, areaBottom = 70, areaH = 60;
+        const areaW = areaRight - areaLeft;
+        const scaleMin = this.barChartMin();
+        const range = 20 - scaleMin;
         const spacing = areaW / n;
         const barW = Math.min(spacing * 0.6, 30);
         return pts.map((pt, i) => {
-            const h = Math.max((pt.moyenne! / 20) * areaH, 1);
+            const h = Math.max(((pt.moyenne! - scaleMin) / range) * areaH, 2);
             const x = areaLeft + i * spacing + (spacing - barW) / 2;
-            return { x, y: areaBottom - h, w: barW, h, cx: x + barW / 2,
+            return { x: +x.toFixed(1), y: +(areaBottom - h).toFixed(1), w: +barW.toFixed(1), h: +h.toFixed(1),
+                cx: +(x + barW / 2).toFixed(1),
                 valueLabel: pt.moyenne!.toFixed(2),
                 xLabel: pt.sequenceLibelle.replace(/[Ss]é?quence\s+/i, '') };
         });
