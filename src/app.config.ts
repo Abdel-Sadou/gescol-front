@@ -31,17 +31,14 @@ const CobimagPreset = definePreset(Aura, {
             900: '#003d1f',
             950: '#001f10'
         },
+        /*
+         * formField — GÉOMÉTRIE SEULEMENT (non-couleur).
+         * Les tokens couleur (color, background, borderColor…) DOIVENT être dans
+         * colorScheme.light.formField, sinon Aura les écrase par ses valeurs
+         * colorScheme qui pointent vers {surface.700} = #c0b09a dans notre palette.
+         */
         formField: {
-            borderRadius:            'var(--radius-sm)',
-            background:              'var(--color-field-bg)',
-            disabledBackground:      'var(--color-surface-sunken)',
-            borderColor:             'var(--color-border-field)',
-            hoverBorderColor:        'var(--color-primary-border)',
-            focusBorderColor:        'var(--color-primary)',
-            color:                   'var(--color-text-body)',
-            disabledColor:           'var(--color-text-muted)',
-            placeholderColor:        'var(--color-placeholder)',
-            invalidPlaceholderColor: 'var(--color-placeholder)',
+            borderRadius: 'var(--radius-sm)',
             focusRing: {
                 width:  '2px',
                 style:  'solid',
@@ -90,6 +87,29 @@ const CobimagPreset = definePreset(Aura, {
                     hoverColor:      'var(--color-text)',
                     mutedColor:      'var(--color-text-muted)',
                     hoverMutedColor: 'var(--color-text)',
+                },
+                /*
+                 * formField — COULEURS (doivent être ici, pas dans semantic.formField).
+                 * Aura écrase semantic.formField par colorScheme.light.formField ;
+                 * les tokens color/background/border sont donc définis ici.
+                 */
+                formField: {
+                    background:              'var(--color-field-bg)',
+                    disabledBackground:      'var(--color-surface-sunken)',
+                    filledBackground:        'var(--color-surface-sunken)',
+                    filledHoverBackground:   'var(--color-surface-sunken)',
+                    filledFocusBackground:   'var(--color-surface-sunken)',
+                    borderColor:             'var(--color-border-field)',
+                    hoverBorderColor:        'var(--color-primary-border)',
+                    focusBorderColor:        'var(--color-primary)',
+                    invalidBorderColor:      '{red.400}',
+                    color:                   'var(--color-text-body)',
+                    disabledColor:           'var(--color-text-muted)',
+                    placeholderColor:        'var(--color-placeholder)',
+                    invalidPlaceholderColor: '{red.600}',
+                    floatLabelColor:         'var(--color-text-muted)',
+                    floatLabelFocusColor:    '{primary.600}',
+                    floatLabelActiveColor:   'var(--color-text-muted)',
                 },
             },
             dark: {
