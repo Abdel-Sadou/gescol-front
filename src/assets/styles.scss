@@ -19,6 +19,13 @@
     --p-togglebutton-icon-color:           var(--color-text-muted);
     --p-togglebutton-icon-hover-color:     var(--color-text-body);
     --p-togglebutton-icon-checked-color:   #ffffff;
+
+    /*
+     * Tooltip : Aura utilise {surface.700} comme fond = #c0b09a dans notre
+     * palette → blanc sur beige = 1.44:1. On force un fond sombre lisible.
+     */
+    --p-tooltip-background:  var(--color-primary-dark);  /* #173d2a — fond vert foncé */
+    --p-tooltip-color:       #ffffff;                     /* blanc sur vert — 13:1 ✓   */
 }
 
 @media print {
