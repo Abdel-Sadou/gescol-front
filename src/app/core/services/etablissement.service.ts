@@ -7,16 +7,27 @@ interface EtablissementDto {
     id: string;
     nom: string;
     nomCourt: string | null;
+    devise: string | null;
     logoUrl: string | null;
     couleurPrimaire: string;
     couleurSecondaire: string;
     couleurAccent: string;
+    adresse: string | null;
+    telephone: string | null;
+    email: string | null;
+    texteCriteresInscription: string | null;
+    numeroCompteBancaire: string | null;
+    nomBanque: string | null;
 }
 
 const FALLBACK = {
     nom:               'COBIMAG',
     nomCourt:          null as string | null,
+    devise:            null as string | null,
     logoUrl:           null as string | null,
+    adresse:           null as string | null,
+    telephone:         null as string | null,
+    email:             null as string | null,
     couleurPrimaire:   '#008B47',
     couleurSecondaire: '#5F6161',
     couleurAccent:     '#E8722C'
@@ -26,9 +37,12 @@ const FALLBACK = {
 export class EtablissementService {
     private http = inject(HttpClient);
 
-    readonly nom     = signal<string>(FALLBACK.nom);
-    readonly nomCourt = signal<string | null>(FALLBACK.nomCourt);
-    readonly logoUrl = signal<string | null>(FALLBACK.logoUrl);
+    readonly nom       = signal<string>(FALLBACK.nom);
+    readonly nomCourt  = signal<string | null>(FALLBACK.nomCourt);
+    readonly logoUrl   = signal<string | null>(FALLBACK.logoUrl);
+    readonly adresse   = signal<string | null>(FALLBACK.adresse);
+    readonly telephone = signal<string | null>(FALLBACK.telephone);
+    readonly email     = signal<string | null>(FALLBACK.email);
 
     async load(): Promise<void> {
         try {
@@ -38,6 +52,9 @@ export class EtablissementService {
             this.nom.set(etab.nom ?? FALLBACK.nom);
             this.nomCourt.set(etab.nomCourt ?? null);
             this.logoUrl.set(etab.logoUrl ?? null);
+            this.adresse.set(etab.adresse ?? null);
+            this.telephone.set(etab.telephone ?? null);
+            this.email.set(etab.email ?? null);
             this.applyBranding(etab.couleurPrimaire, etab.couleurSecondaire, etab.couleurAccent);
         } catch {
             this.applyBranding(FALLBACK.couleurPrimaire, FALLBACK.couleurSecondaire, FALLBACK.couleurAccent);

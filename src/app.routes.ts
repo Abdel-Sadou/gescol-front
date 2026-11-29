@@ -114,7 +114,7 @@ export const appRoutes: Routes = [
             { path: 'emploi-du-temps/nouveau',    canActivate: [roleGuard(['SUPER_ADMIN', 'SECRETARIAT'])], loadComponent: () => import('@/app/pages/app/emploi-du-temps/creneau-form').then(c => c.CreneauForm), data: { breadcrumb: 'Nouveau créneau' } },
             // Résultats (F11)
             { path: 'resultats/saisie',     canActivate: [roleGuard(['SUPER_ADMIN', 'ENSEIGNANT'])], loadComponent: () => import('@/app/pages/app/resultats/saisie-notes').then(c => c.SaisieNotes),         data: { breadcrumb: 'Saisie des notes' } },
-            { path: 'resultats/validation', canActivate: [roleGuard(['SUPER_ADMIN'])],                loadComponent: () => import('@/app/pages/app/resultats/validation-notes').then(c => c.ValidationNotes), data: { breadcrumb: 'Validation des notes' } },
+            { path: 'resultats/validation', canActivate: [roleGuard(['SUPER_ADMIN', 'ENSEIGNANT'])], loadComponent: () => import('@/app/pages/app/resultats/validation-notes').then(c => c.ValidationNotes), data: { breadcrumb: 'Validation des notes' } },
             { path: 'resultats/bulletins',  loadComponent: () => import('@/app/pages/app/resultats/bulletins').then(c => c.Bulletins),               data: { breadcrumb: 'Bulletins' } },
             // Discipline
             { path: 'discipline/sanctions',  loadComponent: () => import('@/app/pages/app/discipline/sanctions').then(c => c.Sanctions),           data: { breadcrumb: 'Sanctions' } },

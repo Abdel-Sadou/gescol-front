@@ -375,11 +375,14 @@ export class SaisieNotes implements OnInit {
 
         const payload = this.rows()
             .filter(r => r.statut !== 'VALIDEE' && !this.isNoteNonSaisie(r.eleveId))
-            .map(r => ({
-                eleveId: r.eleveId,
-                noteDp: this.dpValues[r.eleveId] ?? null,
-                noteDh: this.dhValues[r.eleveId] ?? null
-            }));
+            .map(r => {
+                const dp = this.dpValues[r.eleveId] ?? null;
+                const dh = this.dhValues[r.eleveId] ?? null;
+                const valeur = dp !== null && dh !== null
+                    ? Math.round((dp + dh) / 2 * 100) / 100
+                    : (dp ?? dh);
+                return { eleveId: r.eleveId, noteDp: dp, noteDh: dh, valeur };
+            });
 
         this.resultatsService.saisirEnLot({
             matiereId: sel.matiereId,

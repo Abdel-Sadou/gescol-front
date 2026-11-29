@@ -10,6 +10,7 @@ import { SelectModule } from 'primeng/select';
 import { MessageModule } from 'primeng/message';
 import { SkeletonModule } from 'primeng/skeleton';
 import { EleveService, EleveResponse } from '@/app/core/services/eleve.service';
+import { EtablissementService } from '@/app/core/services/etablissement.service';
 import { ParametrageService, SequenceResponse, TrimestreResponse } from '@/app/core/services/parametrage.service';
 import {
     ResultatsService, MoyennesResponse, MoyenneTrimestreResponse,
@@ -426,16 +427,20 @@ type Mode = 'sequence' | 'trimestre';
                             </div>
                         </div>
                         <div class="bul-title-col">
-                            <img src="/assets/logo-cobimag.png" alt="Logo" style="width:58px;height:58px;border-radius:50%;object-fit:cover;">
+                            @if (etablissement.logoUrl()) {
+                                <img [src]="etablissement.logoUrl()" alt="Logo" style="width:58px;height:58px;border-radius:50%;object-fit:cover;">
+                            } @else {
+                                <div style="width:58px;height:58px;border-radius:50%;background:#e8e8e8;border:1px solid #bbb;display:flex;align-items:center;justify-content:center;font-size:7px;color:#888;text-align:center">Logo</div>
+                            }
                             <div class="bul-stars">★ ★ ★</div>
                             <div class="bul-title">BULLETIN — {{ bul.sequenceLibelle | uppercase }}</div>
                             <div class="bul-annee">Année scolaire {{ bul.anneeScolaire }} &bull; Période : {{ trimestreFromSeq(bul.sequenceLibelle) }}</div>
                         </div>
                         <div class="bul-contact-right">
-                            <b>Collège Bilingue Marie Gisèle</b>
-                            BP : 4174 Yaoundé<br>
-                            Tél : 222 00 00 00<br>
-                            contact&#64;cobimag.cm
+                            <b>{{ bul.etablissementNom }}</b>
+                            @if (etablissement.adresse()) { {{ etablissement.adresse() }}<br> }
+                            @if (etablissement.telephone()) { Tél : {{ etablissement.telephone() }}<br> }
+                            @if (etablissement.email()) { {{ etablissement.email() }} }
                             <div class="bul-barcode">
                                 <svg width="112" height="30" viewBox="0 0 112 30">
                                     @for (bar of barcodeLines(bul.eleveMatricule + bul.sequenceLibelle); track $index) {
@@ -616,16 +621,20 @@ type Mode = 'sequence' | 'trimestre';
                             </div>
                         </div>
                         <div class="bul-title-col">
-                            <img src="/assets/logo-cobimag.png" alt="Logo" style="width:58px;height:58px;border-radius:50%;object-fit:cover;">
+                            @if (etablissement.logoUrl()) {
+                                <img [src]="etablissement.logoUrl()" alt="Logo" style="width:58px;height:58px;border-radius:50%;object-fit:cover;">
+                            } @else {
+                                <div style="width:58px;height:58px;border-radius:50%;background:#e8e8e8;border:1px solid #bbb;display:flex;align-items:center;justify-content:center;font-size:7px;color:#888;text-align:center">Logo</div>
+                            }
                             <div class="bul-stars">★ ★ ★</div>
                             <div class="bul-title">REPORT CARD — {{ bul.sequenceLibelle | uppercase }}</div>
                             <div class="bul-annee">School Year {{ bul.anneeScolaire }} &bull; Period: Trimester {{ seqNumToTri(bul.sequenceLibelle) }}</div>
                         </div>
                         <div class="bul-contact-right">
-                            <b>Collège Bilingue Marie Gisèle</b>
-                            BP : 4174 Yaoundé<br>
-                            Tél : 222 00 00 00<br>
-                            contact&#64;cobimag.cm
+                            <b>{{ bul.etablissementNom }}</b>
+                            @if (etablissement.adresse()) { {{ etablissement.adresse() }}<br> }
+                            @if (etablissement.telephone()) { Tel: {{ etablissement.telephone() }}<br> }
+                            @if (etablissement.email()) { {{ etablissement.email() }} }
                             <div class="bul-barcode">
                                 <svg width="112" height="30" viewBox="0 0 112 30">
                                     @for (bar of barcodeLines(bul.eleveMatricule + bul.sequenceLibelle); track $index) {
@@ -1038,9 +1047,10 @@ type Mode = 'sequence' | 'trimestre';
     `
 })
 export class Bulletins implements OnInit {
-    private eleveService     = inject(EleveService);
-    private paramService     = inject(ParametrageService);
-    private resultatsService = inject(ResultatsService);
+    private eleveService       = inject(EleveService);
+    private paramService       = inject(ParametrageService);
+    private resultatsService   = inject(ResultatsService);
+    readonly etablissement     = inject(EtablissementService);
 
     searchQuery = '';
 
