@@ -475,7 +475,7 @@ import {
                         <p-button  severity="warn" icon="pi pi-send"
                             [label]="t('finances.corrections.soumettre')"
                             [loading]="correctionSaving()"
-                            (onClick)="onSoumettreCorrectiontion()"></p-button>
+                            (onClick)="onSoumettreCorrection()"></p-button>
                     </div>
                 </div>
             }
@@ -662,7 +662,7 @@ export class Versements implements OnInit {
         this.correctionDialogVisible = true;
     }
 
-    onSoumettreCorrectiontion(): void {
+    onSoumettreCorrection(): void {
         this.correctionShowErrors.set(true);
         const target = this.correctionTarget();
         if (!target || !this.correctionMontant || this.correctionMontant <= 0 || !this.correctionMotif?.trim()) return;
