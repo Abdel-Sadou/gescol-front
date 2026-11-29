@@ -98,31 +98,4 @@ export class PersonnelService {
         return this.http.get<PersonnelResponse[]>('/api/personnel/sans-compte');
     }
 
-    listerEnseignants(matiereId?: string): Observable<PersonnelResponse[]> {
-        let p = new HttpParams();
-        if (matiereId) p = p.set('matiereId', matiereId);
-        return this.http.get<PersonnelResponse[]>('/api/personnel/enseignants', { params: p });
-    }
-
-    private buildExportParams(params: PersonnelSearchParams): HttpParams {
-        let p = new HttpParams();
-        if (params.nom)           p = p.set('nom',           params.nom);
-        if (params.typePersonnel) p = p.set('typePersonnel', params.typePersonnel);
-        if (params.typeContrat)   p = p.set('typeContrat',   params.typeContrat);
-        return p;
-    }
-
-    exportXlsx(params: PersonnelSearchParams = {}): Observable<Blob> {
-        return this.http.get('/api/personnel/export/xlsx', {
-            params: this.buildExportParams(params),
-            responseType: 'blob'
-        });
-    }
-
-    exportDocx(params: PersonnelSearchParams = {}): Observable<Blob> {
-        return this.http.get('/api/personnel/export/docx', {
-            params: this.buildExportParams(params),
-            responseType: 'blob'
-        });
-    }
 }

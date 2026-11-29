@@ -356,12 +356,12 @@ export class CreneauForm implements OnInit {
         });
     }
 
-    private loadEnseignantsForMatiere(matiereId: string): void {
+    private loadEnseignantsForMatiere(_matiereId: string): void {
         this.enseignantsLoading.set(true);
-        this.personnelSvc.listerEnseignants(matiereId).subscribe({
-            next: enseignants => {
+        this.personnelSvc.rechercher({ typePersonnel: 'ENSEIGNANT' }, 0, 200, 'nom,asc').subscribe({
+            next: res => {
                 this.enseignantOptions.set(
-                    enseignants.map(p => ({ value: p.id, label: `${p.prenom} ${p.nom}` }))
+                    res.content.map(p => ({ value: p.id, label: `${p.prenom} ${p.nom}` }))
                 );
                 this.enseignantsLoading.set(false);
                 if (this.initEnseignantId && !this._draft().enseignantId) {

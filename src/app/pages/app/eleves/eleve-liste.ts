@@ -6,19 +6,11 @@ import { FormsModule } from '@angular/forms';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { ButtonModule } from 'primeng/button';
 import { InputTextModule } from 'primeng/inputtext';
-import { SelectModule } from 'primeng/select';
 import { MessageModule } from 'primeng/message';
 import { GescolTableComponent, ColDef, GescolLoadEvent } from '@/app/shared/components/gescol-table.component';
 import { DeleteConfirmDialogComponent } from '@/app/shared/components/delete-confirm-dialog.component';
 import { EleveService, EleveResponse, EleveSearchParams, PageResponse } from '@/app/core/services/eleve.service';
 import { AuthService } from '@/app/core/services/auth.service';
-import { ParametrageService, NiveauResponse } from '@/app/core/services/parametrage.service';
-function triggerDownload(blob: Blob, filename: string): void {
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url; a.download = filename; a.click();
-    URL.revokeObjectURL(url);
-}
 
 @Component({
     selector: 'app-eleve-liste',
@@ -28,7 +20,6 @@ function triggerDownload(blob: Blob, filename: string): void {
         TranslocoDirective,
         ButtonModule,
         InputTextModule,
-        SelectModule,
         MessageModule,
         GescolTableComponent,
         DeleteConfirmDialogComponent
@@ -46,16 +37,6 @@ function triggerDownload(blob: Blob, filename: string): void {
                     <button pButton icon="pi pi-print" [label]="t('commun.imprimer')"
                         class="p-button-outlined p-button-secondary"
                         (click)="imprimer()"></button>
-                    <button pButton icon="pi pi-file-excel"
-                        [label]="exportLoading() ? t('commun.exportEnCours') : t('commun.exporterExcel')"
-                        class="p-button-outlined p-button-secondary"
-                        [loading]="exportLoading()"
-                        (click)="exporterXlsx()"></button>
-                    <button pButton icon="pi pi-file-word"
-                        [label]="exportDocxLoading() ? t('commun.exportEnCours') : t('commun.exporterDocx')"
-                        class="p-button-outlined p-button-secondary"
-                        [loading]="exportDocxLoading()"
-                        (click)="exporterDocx()"></button>
                     @if (canCreate()) {
                         <button pButton icon="pi pi-plus" [label]="t('eleves.nouveau')"
                             class="p-button-success"
@@ -68,7 +49,7 @@ function triggerDownload(blob: Blob, filename: string): void {
             }
 
             <!-- Filtres de recherche -->
-            <div class="grid grid-cols-2 md:grid-cols-6 gap-3 mb-4 print-hide">
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-4 print-hide">
                 <input pInputText type="text"
                     [(ngModel)]="filters.nom"
                     [placeholder]="t('eleves.filtres.nom')" />
@@ -81,20 +62,6 @@ function triggerDownload(blob: Blob, filename: string): void {
                 <input pInputText type="text"
                     [(ngModel)]="filters.classeLibelle"
                     [placeholder]="t('eleves.filtres.classe')" />
-                <p-select
-                    [(ngModel)]="filters.niveauId"
-                    [options]="niveauOptions()"
-                    optionLabel="label" optionValue="value"
-                    [showClear]="true"
-                    [placeholder]="t('eleves.filtres.niveau')">
-                </p-select>
-                <p-select
-                    [(ngModel)]="filters.sousSysteme"
-                    [options]="sousSystemeOptions"
-                    optionLabel="label" optionValue="value"
-                    [showClear]="true"
-                    [placeholder]="t('eleves.filtres.sousSysteme')">
-                </p-select>
             </div>
             <div class="flex gap-2 mb-5 print-hide">
                 <button pButton icon="pi pi-search" [label]="t('eleves.filtres.rechercher')"
@@ -134,46 +101,15 @@ export class EleveListe implements OnInit {
     private eleveService      = inject(EleveService);
     private authService       = inject(AuthService);
     private transloco         = inject(TranslocoService);
-    private parametrageSvc    = inject(ParametrageService);
 
     @ViewChild('tableRef') tableRef!: GescolTableComponent;
 
     readonly data         = signal<PageResponse<EleveResponse> | 'error' | undefined>(undefined);
     readonly successMsg   = signal<string | null>(null);
-    readonly niveaux      = signal<NiveauResponse[]>([]);
-    readonly exportLoading     = signal(false);
-    readonly exportDocxLoading = signal(false);
 
     filters: EleveSearchParams = {};
 
-    readonly sousSystemeOptions = [
-        { label: 'Francophone', value: 'FRANCOPHONE' },
-        { label: 'Anglophone',  value: 'ANGLOPHONE'  },
-    ];
-
-    niveauOptions(): { label: string; value: string }[] {
-        return this.niveaux().map(n => ({ label: n.libelle, value: n.id }));
-    }
-
     imprimer(): void { window.print(); }
-
-    exporterXlsx(): void {
-        if (this.exportLoading()) return;
-        this.exportLoading.set(true);
-        this.eleveService.exportXlsx(this.pendingFilters).subscribe({
-            next: blob => { triggerDownload(blob, 'eleves.xlsx'); this.exportLoading.set(false); },
-            error: () => this.exportLoading.set(false)
-        });
-    }
-
-    exporterDocx(): void {
-        if (this.exportDocxLoading()) return;
-        this.exportDocxLoading.set(true);
-        this.eleveService.exportDocx(this.pendingFilters).subscribe({
-            next: blob => { triggerDownload(blob, 'eleves.docx'); this.exportDocxLoading.set(false); },
-            error: () => this.exportDocxLoading.set(false)
-        });
-    }
 
     private currentSort = 'nom,asc';
     private pendingFilters: EleveSearchParams = {};
@@ -192,9 +128,6 @@ export class EleveListe implements OnInit {
             this.successMsg.set(this.transloco.translate('app.' + key));
             setTimeout(() => this.successMsg.set(null), 4000);
         }
-        this.parametrageSvc.getNiveaux(0, 100, 'ordre,asc').subscribe({
-            next: res => this.niveaux.set(res.content)
-        });
     }
 
     columns(t: (k: string) => string): ColDef[] {

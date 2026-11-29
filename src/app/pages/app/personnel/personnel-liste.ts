@@ -13,12 +13,6 @@ import { DeleteConfirmDialogComponent } from '@/app/shared/components/delete-con
 import { PersonnelService, PersonnelResponse, PersonnelSearchParams } from '@/app/core/services/personnel.service';
 import { UtilisateurService, RoleStaff } from '@/app/core/services/utilisateur.service';
 
-function triggerDownload(blob: Blob, filename: string): void {
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url; a.download = filename; a.click();
-    URL.revokeObjectURL(url);
-}
 import { AuthService } from '@/app/core/services/auth.service';
 import { PageResponse } from '@/app/core/services/eleve.service';
 
@@ -45,16 +39,6 @@ const ROLES_STAFF: RoleStaff[] = ['SUPER_ADMIN', 'SECRETARIAT', 'ECONOMAT', 'ENS
                     <button pButton icon="pi pi-print" [label]="t('commun.imprimer')"
                         class="p-button-outlined p-button-secondary"
                         (click)="imprimer()"></button>
-                    <button pButton icon="pi pi-file-excel"
-                        [label]="exportLoading() ? t('commun.exportEnCours') : t('commun.exporterExcel')"
-                        class="p-button-outlined p-button-secondary"
-                        [loading]="exportLoading()"
-                        (click)="exporterXlsx()"></button>
-                    <button pButton icon="pi pi-file-word"
-                        [label]="exportDocxLoading() ? t('commun.exportEnCours') : t('commun.exporterDocx')"
-                        class="p-button-outlined p-button-secondary"
-                        [loading]="exportDocxLoading()"
-                        (click)="exporterDocx()"></button>
                     @if (canModify()) {
                         <button pButton icon="pi pi-plus" [label]="t('personnel.nouveau')"
                             class="p-button-success"
@@ -266,8 +250,6 @@ export class PersonnelListe implements OnInit {
 
     readonly data          = signal<PageResponse<PersonnelResponse> | 'error' | undefined>(undefined);
     readonly successMsg    = signal<string | null>(null);
-    readonly exportLoading     = signal(false);
-    readonly exportDocxLoading = signal(false);
 
     filters: PersonnelSearchParams = {};
     private pendingFilters: PersonnelSearchParams = {};
@@ -398,24 +380,6 @@ export class PersonnelListe implements OnInit {
     }
 
     imprimer(): void { window.print(); }
-
-    exporterXlsx(): void {
-        if (this.exportLoading()) return;
-        this.exportLoading.set(true);
-        this.personnelService.exportXlsx(this.pendingFilters).subscribe({
-            next: blob => { triggerDownload(blob, 'personnel.xlsx'); this.exportLoading.set(false); },
-            error: () => this.exportLoading.set(false)
-        });
-    }
-
-    exporterDocx(): void {
-        if (this.exportDocxLoading()) return;
-        this.exportDocxLoading.set(true);
-        this.personnelService.exportDocx(this.pendingFilters).subscribe({
-            next: blob => { triggerDownload(blob, 'personnel.docx'); this.exportDocxLoading.set(false); },
-            error: () => this.exportDocxLoading.set(false)
-        });
-    }
 
     onToggleActif(row: PersonnelResponse): void {
         this.toggleTarget.set(row);

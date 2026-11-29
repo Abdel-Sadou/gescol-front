@@ -101,26 +101,4 @@ export class EleveService {
         return this.http.delete<void>(`/api/eleves/${id}`);
     }
 
-    private buildExportParams(params: EleveSearchParams): HttpParams {
-        let p = new HttpParams();
-        if (params.nom)        p = p.set('nom',        params.nom);
-        if (params.sousSysteme) p = p.set('sousSysteme', params.sousSysteme);
-        if (params.niveauId)   p = p.set('niveauId',   params.niveauId);
-        if (params.classeId)   p = p.set('classeId',   params.classeId);
-        return p;
-    }
-
-    exportXlsx(params: EleveSearchParams = {}): Observable<Blob> {
-        return this.http.get('/api/eleves/export/xlsx', {
-            params: this.buildExportParams(params),
-            responseType: 'blob'
-        });
-    }
-
-    exportDocx(params: EleveSearchParams = {}): Observable<Blob> {
-        return this.http.get('/api/eleves/export/docx', {
-            params: this.buildExportParams(params),
-            responseType: 'blob'
-        });
-    }
 }

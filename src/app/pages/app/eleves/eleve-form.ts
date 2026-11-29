@@ -54,7 +54,7 @@ function emptyDraft(): EleveDraft {
     return {
         nom: '', prenom: '', sexe: null, dateNaissance: null, lieuNaissance: '',
         groupeSanguin: null, sousSysteme: null, classeId: null,
-        redoublant: false, apteSport: false, nomPere: '', nomMere: '',
+        redoublant: false, apteSport: true, nomPere: '', nomMere: '',
         quartier: '', personneContact: '', telephoneContact: ''
     };
 }
