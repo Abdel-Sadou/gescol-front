@@ -347,14 +347,9 @@ export class CreneauForm implements OnInit {
 
     private loadMatieresForClasse(classeId: string): void {
         this.coeffsLoading.set(true);
-        this.paramService.getCoefficients(0, 2000, 'matiereLibelle,asc').subscribe({
-            next: res => {
-                const seen = new Set<string>();
-                const opts = res.content
-                    .filter(c => c.classeId === classeId)
-                    .filter(c => { if (seen.has(c.matiereId)) return false; seen.add(c.matiereId); return true; })
-                    .map(c => ({ value: c.matiereId, label: c.matiereLibelle }));
-                this.matiereOptions.set(opts);
+        this.paramService.getMatieresByClasse(classeId).subscribe({
+            next: matieres => {
+                this.matiereOptions.set(matieres.map(m => ({ value: m.id, label: m.libelle })));
                 this.coeffsLoading.set(false);
             },
             error: () => this.coeffsLoading.set(false)
