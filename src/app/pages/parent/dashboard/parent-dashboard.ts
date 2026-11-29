@@ -31,7 +31,7 @@ import {
       <!-- En-tête compact mobile -->
       <div style="display:flex; align-items:center; justify-content:space-between; padding:12px 20px;">
         <a href="#" (click)="goLanding($event)" style="display:flex; align-items:center; gap:10px; text-decoration:none; flex-shrink:0;">
-          <img src="/assets/logo-cobimag.png" width="34" height="34" alt="Logo établissement" style="border-radius:50%; object-fit:cover; flex-shrink:0; box-shadow:0 1px 4px rgba(0,0,0,0.14);">
+          <img [src]="etabLogoUrl()" width="34" height="34" alt="Logo établissement" style="border-radius:50%; object-fit:cover; flex-shrink:0; box-shadow:0 1px 4px rgba(0,0,0,0.14);">
           <span style="font-family:'Lora',serif; font-weight:700; font-size:15px; color:#1c2a20;">{{ t('dashboard.zone') }}</span>
         </a>
         <div style="display:flex; align-items:center; gap:10px;">
@@ -71,7 +71,7 @@ import {
       <div style="display:flex; align-items:center; justify-content:space-between; padding:13px 24px; gap:16px; flex-wrap:nowrap;">
 
         <a href="#" (click)="goLanding($event)" style="display:flex; align-items:center; gap:11px; text-decoration:none; flex-shrink:0;">
-          <img src="/assets/logo-cobimag.png" [attr.width]="logoParentSize" [attr.height]="logoParentSize" alt="Logo établissement" style="border-radius:50%; object-fit:cover; flex-shrink:0; box-shadow:0 1px 4px rgba(0,0,0,0.14);">
+          <img [src]="etabLogoUrl()" [attr.width]="logoParentSize" [attr.height]="logoParentSize" alt="Logo établissement" style="border-radius:50%; object-fit:cover; flex-shrink:0; box-shadow:0 1px 4px rgba(0,0,0,0.14);">
           <span style="display:flex; flex-direction:column; line-height:1.2;">
             <span style="font-family:'Lora',serif; font-weight:700; font-size:16px; color:#1c2a20; white-space:nowrap;">{{ t('dashboard.zone') }}</span>
             @if (showSubtitle) {

@@ -1,9 +1,16 @@
-import { inject, Injectable, OnDestroy } from '@angular/core';
+import { inject, Injectable, OnDestroy, computed } from '@angular/core';
 import { Router } from '@angular/router';
+import { EtablissementService } from '@/app/core/services/etablissement.service';
 
 @Injectable()
 export abstract class CobimagBase implements OnDestroy {
     protected router = inject(Router);
+    private _etab = inject(EtablissementService);
+    readonly etabNom       = this._etab.nom;
+    readonly etabLogoUrl   = computed(() => this._etab.logoUrl() ?? '/assets/logo-cobimag.png');
+    readonly etabAdresse   = this._etab.adresse;
+    readonly etabTelephone = this._etab.telephone;
+    readonly etabEmail     = this._etab.email;
     viewportWidth = typeof window !== 'undefined' ? window.innerWidth : 1200;
     private onResize = () => { this.viewportWidth = window.innerWidth; };
 

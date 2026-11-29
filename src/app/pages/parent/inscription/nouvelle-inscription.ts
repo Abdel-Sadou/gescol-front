@@ -25,7 +25,7 @@ import {
   <header style="position:sticky; top:0; z-index:50; background:#FFFFFF; box-shadow:0 1px 0 rgba(0,0,0,0.09);">
     <div style="display:flex; align-items:center; justify-content:space-between; padding:13px 24px; gap:16px; flex-wrap:nowrap;">
       <a href="#" (click)="goParent($event)" style="display:flex; align-items:center; gap:11px; text-decoration:none; flex-shrink:0;">
-        <img src="/assets/logo-cobimag.png" width="38" height="38" alt="Logo COBIMAG" style="border-radius:50%; object-fit:cover; flex-shrink:0; box-shadow:0 1px 4px rgba(0,0,0,0.14);">
+        <img [src]="etabLogoUrl()" width="38" height="38" [attr.alt]="etabNom()" style="border-radius:50%; object-fit:cover; flex-shrink:0; box-shadow:0 1px 4px rgba(0,0,0,0.14);">
         <span style="font-family:'Lora',serif; font-weight:700; font-size:16px; color:#1c2a20; white-space:nowrap;">{{ t('inscription.titre') }}</span>
       </a>
       <div style="display:flex; align-items:center; gap:16px;">

@@ -1,4 +1,5 @@
 import { Component, CUSTOM_ELEMENTS_SCHEMA, computed, inject, signal } from '@angular/core';
+import { UpperCasePipe } from '@angular/common';
 import { ActivatedRoute } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { map, switchMap, catchError } from 'rxjs/operators';
@@ -23,7 +24,7 @@ type QuittanceState =
     selector: 'app-quittance',
     standalone: true,
     schemas: [CUSTOM_ELEMENTS_SCHEMA],
-    imports: [TranslocoDirective],
+    imports: [TranslocoDirective, UpperCasePipe],
     template: `
 <ng-container *transloco="let t; scope: 'parent'; prefix: 'parent'">
 
@@ -70,15 +71,16 @@ type QuittanceState =
 
     <!-- ─── Bloc 1 : souche établissement ─── -->
     <div style="position:relative; border:1px solid #1c2a20; border-radius:2px; padding:10px 12px; display:flex; flex-direction:column; gap:5px;">
-      <img src="assets/logo-cobimag.png" alt="" style="position:absolute; top:50%; left:50%; width:130px; height:130px; transform:translate(-50%,-50%) rotate(-10deg); opacity:0.06; pointer-events:none; border-radius:50%; object-fit:cover;">
+      <img [src]="etabLogoUrl()" alt="" style="position:absolute; top:50%; left:50%; width:130px; height:130px; transform:translate(-50%,-50%) rotate(-10deg); opacity:0.06; pointer-events:none; border-radius:50%; object-fit:cover;">
 
       <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px; position:relative;">
         <div style="display:flex; gap:6px; align-items:flex-start;">
-          <img src="assets/logo-cobimag.png" width="26" height="26" alt="Logo COBIMAG" style="flex-shrink:0; border-radius:50%; object-fit:cover;">
+          <img [src]="etabLogoUrl()" width="26" height="26" [attr.alt]="etabNom()" style="flex-shrink:0; border-radius:50%; object-fit:cover;">
           <div>
-            <div style="font-family:'Lora',serif; font-weight:700; font-size:8px; letter-spacing:0.2px; line-height:1.15;">COLLÈGE BILINGUE MARIE GISÈLE</div>
-            <div style="font-size:6px; font-style:italic; color:#5F6161; line-height:1.2;">Marie Gisèle Bilingual College — COBIMAG</div>
-            <div style="font-size:5.5px; color:#5F6161; line-height:1.3;">Nkolbisson, Yaoundé, Cameroun · +237 6 99 12 34 56 · contact@cobimag.cm</div>
+            <div style="font-family:'Lora',serif; font-weight:700; font-size:8px; letter-spacing:0.2px; line-height:1.15;">{{ etabNom() | uppercase }}</div>
+            @if (etabAdresse()) {
+              <div style="font-size:5.5px; color:#5F6161; line-height:1.3;">{{ etabAdresse() }}@if (etabTelephone()) {&nbsp;·&nbsp;{{ etabTelephone() }}}@if (etabEmail()) {&nbsp;·&nbsp;{{ etabEmail() }}}</div>
+            }
           </div>
         </div>
         <div style="text-align:right; flex-shrink:0;">
@@ -147,15 +149,16 @@ type QuittanceState =
 
     <!-- ─── Bloc 2 : copie parent ─── -->
     <div style="position:relative; border:1px solid #1c2a20; border-radius:2px; padding:10px 12px; display:flex; flex-direction:column; gap:5px;">
-      <img src="assets/logo-cobimag.png" alt="" style="position:absolute; top:50%; left:50%; width:130px; height:130px; transform:translate(-50%,-50%) rotate(-10deg); opacity:0.06; pointer-events:none; border-radius:50%; object-fit:cover;">
+      <img [src]="etabLogoUrl()" alt="" style="position:absolute; top:50%; left:50%; width:130px; height:130px; transform:translate(-50%,-50%) rotate(-10deg); opacity:0.06; pointer-events:none; border-radius:50%; object-fit:cover;">
 
       <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px; position:relative;">
         <div style="display:flex; gap:6px; align-items:flex-start;">
-          <img src="assets/logo-cobimag.png" width="26" height="26" alt="Logo COBIMAG" style="flex-shrink:0; border-radius:50%; object-fit:cover;">
+          <img [src]="etabLogoUrl()" width="26" height="26" [attr.alt]="etabNom()" style="flex-shrink:0; border-radius:50%; object-fit:cover;">
           <div>
-            <div style="font-family:'Lora',serif; font-weight:700; font-size:8px; letter-spacing:0.2px; line-height:1.15;">COLLÈGE BILINGUE MARIE GISÈLE</div>
-            <div style="font-size:6px; font-style:italic; color:#5F6161; line-height:1.2;">Marie Gisèle Bilingual College — COBIMAG</div>
-            <div style="font-size:5.5px; color:#5F6161; line-height:1.3;">Nkolbisson, Yaoundé, Cameroun · +237 6 99 12 34 56 · contact@cobimag.cm</div>
+            <div style="font-family:'Lora',serif; font-weight:700; font-size:8px; letter-spacing:0.2px; line-height:1.15;">{{ etabNom() | uppercase }}</div>
+            @if (etabAdresse()) {
+              <div style="font-size:5.5px; color:#5F6161; line-height:1.3;">{{ etabAdresse() }}@if (etabTelephone()) {&nbsp;·&nbsp;{{ etabTelephone() }}}@if (etabEmail()) {&nbsp;·&nbsp;{{ etabEmail() }}}</div>
+            }
           </div>
         </div>
         <div style="text-align:right; flex-shrink:0;">
