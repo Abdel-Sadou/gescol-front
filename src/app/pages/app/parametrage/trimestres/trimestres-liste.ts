@@ -263,6 +263,7 @@ export class TrimestresListe implements OnInit {
     deleteVisible = false;
     deleteLabel   = '';
     deleteFn: () => any = () => {};
+    private _pendingDeleteTrimestreId: string | null = null;
 
     readonly canWrite = computed(() => this.authService.role() === 'SUPER_ADMIN');
 
@@ -367,6 +368,7 @@ export class TrimestresListe implements OnInit {
     onDeleteTrimestre(row: TrimestreResponse): void {
         this.deleteLabel = row.libelle;
         this.deleteFn = () => this.svc.supprimerTrimestre(row.id);
+        this._pendingDeleteTrimestreId = row.id;
         this.deleteVisible = true;
     }
 
@@ -427,7 +429,17 @@ export class TrimestresListe implements OnInit {
         this.deleteVisible = true;
     }
 
-    onDeleted(): void { this.deleteVisible = false; this.trimestreTable?.resetPage(); this.loadAllSequences(); }
+    onDeleted(): void {
+        this.deleteVisible = false;
+        if (this._pendingDeleteTrimestreId) {
+            if (this.selectedTrimestre()?.id === this._pendingDeleteTrimestreId) {
+                this.selectedTrimestre.set(null);
+            }
+            this._pendingDeleteTrimestreId = null;
+        }
+        this.trimestreTable?.resetPage();
+        this.loadAllSequences();
+    }
 
     private formatDate(d: Date): string {
         const y = d.getFullYear();

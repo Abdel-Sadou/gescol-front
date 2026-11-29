@@ -276,8 +276,7 @@ export class ClassesListe implements OnInit {
         this.saving.set(true);
         this.saveError.set(null);
         const v = this.form.getRawValue();
-        const req: any = { libelle: v.libelle!.trim(), sousSysteme: v.sousSysteme!, anneeScolaire: v.anneeScolaire!.trim() };
-        if (v.niveauId) req.niveauId = v.niveauId;
+        const req = { libelle: v.libelle!.trim(), sousSysteme: v.sousSysteme!, anneeScolaire: v.anneeScolaire!.trim(), niveauId: v.niveauId ?? null };
         const item = this.selectedItem();
         const req$ = item ? this.svc.modifierClasse(item.id, req) : this.svc.creerClasse(req);
         req$.subscribe({

@@ -97,5 +97,10 @@ export class ModelesEngagementListe {
         this.deleteVisible = true;
     }
 
-    onDeleted(): void { this.deleteVisible = false; this.tableRef?.resetPage(); }
+    onDeleted(): void {
+        this.deleteVisible = false;
+        this.tableRef?.resetPage();
+        this.successMsg.set(this.transloco.translate('app.parametrage.commun.successEnregistrement'));
+        setTimeout(() => this.successMsg.set(null), 4000);
+    }
 }

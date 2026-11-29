@@ -228,7 +228,4 @@ export class ParametrageService {
         return this.http.delete<void>(`/api/modeles-engagement/${id}`);
     }
 
-    getMatieresByClasse(classeId: string): Observable<MatiereResponse[]> {
-        return this.http.get<MatiereResponse[]>(`/api/classes/${classeId}/matieres`);
-    }
 }

@@ -16,9 +16,18 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
     const authService = inject(AuthService);
     const token = authService.getToken();
 
-    return next(token ? addBearer(req, token) : req).pipe(
+    const shouldAttach = token && req.url.startsWith('/api/');
+    return next(shouldAttach ? addBearer(req, token) : req).pipe(
         catchError((error) => {
             if (!(error instanceof HttpErrorResponse) || error.status !== 401) {
+                return throwError(() => error);
+            }
+
+            // Si c'est l'endpoint refresh lui-même qui a renvoyé 401,
+            // on se déconnecte immédiatement pour éviter une boucle infinie.
+            if (req.url.includes('/api/auth/refresh')) {
+                isRefreshing = false;
+                authService.logout();
                 return throwError(() => error);
             }
 
